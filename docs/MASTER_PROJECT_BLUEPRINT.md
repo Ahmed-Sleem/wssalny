@@ -1,6 +1,8 @@
-# Master Project Blueprint: Student Pickup Authentication (Egypt)
+# Master Project Blueprint: Wssalny Student Pickup Authentication (Egypt)
 
 ## 1. Product summary
+
+**Product name:** Wssalny (the repository's project name; no Arabic brand spelling is assumed here).
 
 A parent-focused web and mobile service that lets a student confirm, in seconds, that the adult arriving to collect them is currently authorized by the family. The student app displays the result of that check, and the primary parent receives an update when the app approves a pickup authorization.
 
@@ -86,19 +88,19 @@ A family administrator can add, edit, or revoke a pickup person's permission in 
 - **History:** Keep pickup event history indefinitely. Authorized pickup people may see history; a temporary guest sees only their own pass/result.
 - **Location:** Event-level only; no tracking of the adult after leaving. The concept does not require continuous route tracking.
 - **Trial:** Thirty days from family signup.
-- **After trial:** App features are locked until the family subscribes. Subscription prices and plan amounts are intentionally omitted for the owner to add later.
+- **After trial:** App features are locked until the family subscribes. The owner-set subscription price is EGP 199 per month. The plan structure, payment provider, and any additional commercial terms remain undecided.
 - **Languages:** Arabic and English for the intended product release. Arabic requires an appropriate right-to-left experience.
 - **Support:** School handles student/guardian authorization and physical release processes; the app team handles account, subscription, and app issues, with incidents escalated between them as appropriate.
 - **Student refusal / physical identity checking:** Outside the app's scope; the school is responsible for its authentication and release arrangement.
 - **School departure/transfer:** Current choice is to leave access active if a student leaves or transfers; this needs to be clearly understood in the school agreement and family experience.
 - **Marketing:** Market to parents. Preserve the proposed Egypt-focused channels: parent Facebook/WhatsApp groups, parent-to-parent referrals, driver referrals, and school-gate promotion. Use the actual target cities and school categories as broad examples, not an exclusive rollout limit.
-- **School commercial terms:** No price or fee is set in this blueprint.
+- **School commercial terms:** No school-specific fee is set; the family subscription price is EGP 199 per month.
 
 ## 7. Business and launch framing
 
 The business is parent-oriented, with school partnerships enabling schools to recognize app authentication. Families may download the product independently, while the value at the gate depends on whether their school has agreed to accept the authentication.
 
-The family trial lasts 30 days from signup. After the trial, the app is unavailable until subscription. Pricing, plan structure, payment methods, school fees, and referral rewards are not finalized here; no price amounts are included.
+The family trial lasts 30 days from signup. After the trial, app features are unavailable until the family subscribes. The owner-set family subscription price is EGP 199 per month. Plan details beyond this price, payment methods, school fees, and referral rewards are not finalized here.
 
 Marketing should lead with flexible pickup management, easier last-minute changes, and timely app updates. Safety can be discussed carefully as a motivation, not as a guarantee. Do not promise “always safe,” guaranteed release, verified physical identity, or that an app event proves the child left the school.
 
@@ -135,11 +137,11 @@ Avoid fear-led claims that exploit custody conflicts, and never imply that the a
 
 The static demo is a concept presentation, not an operating pickup service. It should:
 
-- Show the product name and parent/student/adult flow without claiming a real account can be created.
+- Use the Wssalny project name and parent/student/adult flow without claiming a real account can be created.
 - Explain that the adult displays the changing QR and the student scans it.
 - Describe the green screen as an app authentication result, not a confirmed physical handover.
 - Clearly distinguish partner schools from non-partner schools.
-- Omit all prices, payment amounts, and unsupported trial signup actions.
+- State the 30-day family trial and owner-set price of EGP 199 per month; do not imply this static demo can create accounts or accept payment.
 - Avoid unconfirmed claims about offline verification, biometrics proving identity, GPS tracking, dead-battery recovery, or guaranteed school acceptance.
 - Keep the supplied illustrations as assets and use accessible image descriptions.
 
@@ -154,7 +156,7 @@ These topics are not silently assumed to be solved and are excluded from firm ma
 - How the app distinguishes authorization approval from actual physical handover or departure. The current notification/event decision is approval-time, not a verified exit.
 - How access should be closed or transferred when a student leaves a partner school, given the current choice to keep it active.
 - Exact retention controls, consent and legal/privacy requirements for minors and indefinitely retained event history.
-- Subscription prices, plans, payment providers, and school commercial terms.
+- Additional subscription plans, payment providers, and school commercial terms; the current price is EGP 199 per month.
 - Arabic/English copy and RTL behavior for the production product.
 
 These are documented open items, not requests for another round of questions. They should be resolved before implementation or public claims depend on them.

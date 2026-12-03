@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gatepass — flexible school pickup authentication</title>
-<meta name="description" content="A parent-led pickup authentication concept for families and partner schools in Egypt.">
+<title>Wssalny — school pickup authorization concept</title>
+<meta name="description" content="Wssalny is a concept for managing school pickup authorizations in Egypt. See the planned QR flow, school participation, trial, and pricing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
@@ -277,30 +277,30 @@ footer nav{all:unset;display:flex;gap:18px;flex-wrap:wrap}
 <body>
 
 <nav aria-label="Main">
- <a class="brand" href="#top"><i></i>Gatepass</a>
- <ul><li><a href="#how">How it works</a></li><li><a href="#ifs">What if</a></li><li><a href="#schools">For schools</a></li><li><a href="#trial">Trial</a></li></ul>
- <a class="btn" href="#trial">30-day trial</a>
+ <a class="brand" href="#top"><i></i>Wssalny</a>
+ <ul><li><a href="#how">How it works</a></li><li><a href="#ifs">What to know</a></li><li><a href="#schools">Schools</a></li><li><a href="#trial">Trial &amp; price</a></li></ul>
+ <a class="btn" href="#trial">Trial &amp; price</a>
 </nav>
 
 <main id="top">
 <section class="hero">
- <h1><span>Know when your</span><span>child’s pickup</span><span>is approved.</span></h1>
- <img class="boy" src="assets/images/demo-01.webp" alt="Youssef holding a phone that shows a green pass">
- <div class="note" role="status"><b>✓</b><p>Pickup authorization approved<span>Captain Mahmoud · Demo example</span></p></div>
+ <h1><span>Plans change.</span><span>Pickup, made</span><span>clearer.</span></h1>
+ <img class="boy" src="assets/images/demo-01.webp" alt="Illustration of a student holding a phone with a green pickup authorization screen">
+ <div class="note" role="status"><b>✓</b><p>Authorization approved<span>Illustrative screen · Example only</span></p></div>
  <div class="foot">
-  <p class="sub">The adult shows a changing QR. Your child scans it; you’re notified when authorization is approved.</p>
-  <a class="btn" href="#trial">Explore the 30-day trial</a>
-  <small>Trial starts at family signup. Partner-school acceptance only. Concept demo.</small>
+  <p class="sub">Share a time-limited pass with a trusted pickup person. The student app checks the adult’s changing QR; the primary parent gets an update when authorization succeeds.</p>
+  <a class="btn" href="#trial">See trial &amp; price</a>
+  <small>Static concept only: no signup or payment. App approval is not proof of handover; school acceptance requires a partnership.</small>
  </div>
 </section>
 
 <section class="prob">
  <ol>
-  <li>Plans changed at the last minute. <em>Give a trusted relative or a new driver a time-limited pickup pass.</em></li>
-  <li>Pickup is underway. <em>The primary parent receives an update when the app approves the pickup.</em></li>
-  <li>Every school has its own release process. <em>A non-partner school may not accept the app’s authentication.</em></li>
+  <li>Plans changed at the last minute. <em>Share a time-limited pass with a trusted pickup person.</em></li>
+  <li>Authorization approved. <em>The primary parent gets an app update when the QR check succeeds.</em></li>
+  <li>Schools set their own release process. <em>A non-partner school may not accept Wssalny authentication.</em></li>
  </ol>
- <h2>Manage changing pickup plans from your phone.</h2>
+ <h2>Manage regular and last-minute pickup plans.</h2>
 </section>
 
 <section class="how" id="how">
@@ -310,7 +310,7 @@ footer nav{all:unset;display:flex;gap:18px;flex-wrap:wrap}
    <button class="step on" aria-pressed="true"><b>The adult opens a pickup pass</b><span><u>An authorized parent, driver, or other pickup person displays their changing QR code in the app.</u></span><i></i></button>
    <button class="step" aria-pressed="false"><b>The student scans the QR</b><span><u>The student uses their required app to scan the authorized adult’s changing QR code.</u></span><i></i></button>
    <button class="step" aria-pressed="false"><b>The app shows its result</b><span><u>On approval, the student sees a green authentication result and the primary parent receives an update. This is not proof of a physical handover or school exit.</u></span><i></i></button>
-   <button class="step" aria-pressed="false"><b>Share a guest pass</b><span><u>A parent can share a time-limited pass, for example by WhatsApp. A guest can open their own pass and result without installing the full app.</u></span><i></i></button>
+   <button class="step" aria-pressed="false"><b>Share a guest pass</b><span><u>A parent can share a time-limited pass, including by WhatsApp. A guest can open only their own pass and result in a browser, without the full app.</u></span><i></i></button>
    <button class="step" aria-pressed="false"><b>Manage family permissions</b><span><u>Family admins can manage pickup people and passes. An added second parent has the same admin rights. School participation and release rules remain with the school.</u></span><i></i></button>
   </div>
   <p class="step-detail" aria-live="polite"></p>
@@ -325,62 +325,65 @@ footer nav{all:unset;display:flex;gap:18px;flex-wrap:wrap}
 </section>
 
 <section class="ifs" id="ifs">
- <h2>Before you rely on it.</h2>
+ <h2>What families should know.</h2>
  <div class="grid">
-  <article><img src="assets/images/demo-07.webp" alt=""><div><h3>School participation</h3><p>Non-partner schools may not accept the app’s authentication. Check first.</p></div></article>
-  <article><img src="assets/images/demo-08.webp" alt=""><div><h3>Plans change</h3><p>Manage regular pickup people or share a time-limited guest pass.</p></div></article>
-  <article><img src="assets/images/demo-09.webp" alt=""><div><h3>Approval alert</h3><p>The primary parent gets an alert when authorization succeeds—not at school exit.</p></div></article>
-  <article><img src="assets/images/demo-10.webp" alt=""><div><h3>Student app required</h3><p>The student scans the adult’s changing QR. A no-phone fallback is not defined.</p></div></article>
+  <article><img src="assets/images/demo-07.webp" alt=""><div><h3>School participation</h3><p>Families may use Wssalny anywhere, but non-partner schools may not accept its authentication. Check with your school.</p></div></article>
+  <article><img src="assets/images/demo-08.webp" alt=""><div><h3>Family permissions</h3><p>Manage regular pickup people and temporary passes. An added second parent has full family-admin access.</p></div></article>
+  <article><img src="assets/images/demo-09.webp" alt=""><div><h3>Approval alert</h3><p>The primary parent is notified when QR authorization succeeds—not when a student exits school.</p></div></article>
+  <article><img src="assets/images/demo-10.webp" alt=""><div><h3>Student app required</h3><p>The student app scans the adult’s changing QR. No phone or offline fallback is defined.</p></div></article>
  </div>
 </section>
 <section class="sch" id="schools">
- <h2>Built with partner schools.</h2>
+ <h2>For schools that partner.</h2>
  <div class="row">
   <div>
-   <p>Partner schools agree to recognize the app’s authentication within their own pickup process. The school remains responsible for its release procedures.</p>
-   <ul><li>Families can download the app anywhere</li><li>Only partner schools have agreed to use its authentication</li><li>The school’s own process determines release</li></ul>
+   <p>A partner school agrees to recognize Wssalny authentication within its own pickup process. School staff remain responsible for physical release and safeguarding.</p>
+   <ul><li>Families may use Wssalny at any school</li><li>Only partner schools agree to recognize its authentication</li><li>School staff control physical release</li></ul>
   </div>
-  <p>This concept does not promise that a non-partner school will accept an app result.</p>
+  <p>This is a concept demo, not evidence that any school currently partners with Wssalny. Non-partner schools may refuse its result.</p>
  </div>
 </section>
 <section class="price" id="trial">
- <h2>Thirty days to try the concept.</h2>
- <p class="sub" style="margin-top:20px">The family trial begins at signup. After 30 days, app features are locked until the family subscribes. Pricing details will be added later.</p>
- <p class="fine">The trial and subscription affect app access only. They do not change a school’s authority or release process.</p>
- <a class="btn k" href="#how">See how the concept works</a>
+ <h2>30 days to try it. Then EGP 199/month.</h2>
+ <p class="sub" style="margin-top:20px">The 30-day family trial starts at signup. After it ends, app access is locked until subscription at EGP 199 per month.</p>
+ <p class="fine">This static concept demo has no signup or payment. Subscription affects app access only; each school controls its own release process.</p>
+ <a class="btn k" href="#how">Explore the pickup flow</a>
 </section>
 <section class="faq">
- <h2>Quick answers.</h2>
+ <h2>Important details.</h2>
  <div class="l">
-  <details><summary>When does the trial start?</summary><p>The 30-day family trial begins at signup. Subscription pricing is not included in this demo.</p></details>
-  <details><summary>Does a temporary guest need the full app?</summary><p>No. The concept lets a guest open their own time-limited pass in a browser. The exact identity check for guest links has not been finalized.</p></details>
-  <details><summary>Can both parents manage pickup people?</summary><p>Yes. An added second parent has the same family-admin permissions as the primary parent. The app does not decide legal custody or resolve disputes.</p></details>
-  <details><summary>Will every school accept the app?</summary><p>No. Families can use the app, but only partner schools have agreed to recognize its authentication. Other schools may refuse to accept it.</p></details>
+  <details><summary>What does it cost?</summary><p>The planned family trial lasts 30 days from signup. After that, subscription is EGP 199 per month and app access is locked until paid. This demo cannot create accounts or take payment.</p></details>
+  <details><summary>Does a guest need the full app?</summary><p>No. A guest can open only their own time-limited pass and result in a browser. The guest identity-check method is not yet defined.</p></details>
+  <details><summary>Can both parents manage pickup people?</summary><p>Yes. An added second parent has the same family-admin permissions as the primary parent. Family admin status is not legal-custody verification; the app does not resolve custody disputes.</p></details>
+  <details><summary>Will every school accept Wssalny?</summary><p>No. Only a partner school agrees to recognize Wssalny authentication. Other schools may refuse its result, and every school controls its own physical release process. This demo does not claim current school partners.</p></details>
+  <details><summary>Does approval verify identity or collection?</summary><p>No. It confirms a QR authorization in the app and creates an event; the primary parent is notified then. It does not verify physical identity or prove handover or school exit. The school handles its own checks and release process. There is no ongoing location tracking.</p></details>
+  <details><summary>What pickup data is recorded?</summary><p>Events are retained indefinitely. Only the primary parent gets a notification showing the pickup person's name and event time. Authorized pickup people may view history; a temporary guest sees only their own pass and result.</p></details>
+  <details><summary>What if a student changes schools?</summary><p>The current concept leaves account access active after a student leaves or transfers. This does not mean the new school partners with Wssalny or accepts its authentication.</p></details>
  </div>
 </section>
 
 
 <section class="visuals" aria-labelledby="visuals-title">
- <h2 id="visuals-title">A pickup flow built around people.</h2>
- <p class="sub">Concept illustrations for students, parents, pickup people, and school partners.</p>
+ <h2 id="visuals-title">The pickup concept, illustrated.</h2>
+ <p class="sub">Illustrative artwork—not live screens or location tracking.</p>
  <div class="art-grid">
-  <figure><img src="assets/images/1.png" alt="Illustrated school pickup concepts including a clock, QR code, school gate, bus, and location pin" loading="lazy"><figcaption>School-day pickup signals</figcaption></figure>
-  <figure><img src="assets/images/2.png" alt="Green secure-lock illustration representing protection and authentication" loading="lazy"><figcaption>Authentication concept</figcaption></figure>
-  <figure><img src="assets/images/3.png" alt="Two phones displaying QR codes with a verified connection between them" loading="lazy"><figcaption>Phone-to-phone scan concept</figcaption></figure>
-  <figure><img src="assets/images/4.png" alt="Illustrated driver holding a phone" loading="lazy"><figcaption>Authorized pickup person</figcaption></figure>
-  <figure><img src="assets/images/5.png" alt="Illustrated parent checking a phone" loading="lazy"><figcaption>Parent managing pickup</figcaption></figure>
-  <figure><img src="assets/images/6.png" alt="Illustrated student holding a phone with a pass result" loading="lazy"><figcaption>Student using the app</figcaption></figure>
+  <figure><img src="assets/images/1.png" alt="Illustrated school pickup concepts, including a clock, QR code, school gate, bus, and location symbol" loading="lazy"><figcaption>School-day pickup concepts</figcaption></figure>
+  <figure><img src="assets/images/2.png" alt="Green lock illustration used as a visual authentication concept" loading="lazy"><figcaption>Authentication concept</figcaption></figure>
+  <figure><img src="assets/images/3.png" alt="Illustration of two phones showing a QR scan concept" loading="lazy"><figcaption>QR scan concept</figcaption></figure>
+  <figure><img src="assets/images/4.png" alt="Illustrated pickup person holding a phone" loading="lazy"><figcaption>Pickup person</figcaption></figure>
+  <figure><img src="assets/images/5.png" alt="Illustrated parent looking at a phone" loading="lazy"><figcaption>Parent managing pickup</figcaption></figure>
+  <figure><img src="assets/images/6.png" alt="Illustrated student holding a phone" loading="lazy"><figcaption>Student app concept</figcaption></figure>
  </div>
 </section>
 
 <section class="cta">
- <h2>Know when pickup authorization is approved.</h2>
- <a class="btn" href="#how">Explore the pickup flow</a>
- <small>Web and mobile product concept · Arabic and English planned</small>
+ <h2>Know when the app approves pickup authorization.</h2>
+ <a class="btn" href="#how">Review the pickup flow</a>
+ <small>Static concept demo · English only · Arabic and English planned for the product</small>
 </section>
 </main>
 
-<footer><span>© Gatepass · Product concept for Egypt</span><nav><a href="#how">How it works</a><a href="#schools">School participation</a><a href="#trial">Trial</a></nav></footer>
+<footer><span>© Wssalny · School pickup concept for Egypt</span><nav><a href="#how">How it works</a><a href="#schools">School participation</a><a href="#trial">Trial &amp; price</a></nav></footer>
 
 <script>
 const $=(s,r=document)=>[...r.querySelectorAll(s)];
