@@ -86,16 +86,16 @@ main>section:not(.hero){width:100%;max-width:var(--container);margin-inline:auto
 .nav-links a:hover{color:var(--ink)}
 .mobile-menu{display:none}
 
-/* Spacious viewport intro with transparent artwork and a compact responsive infographic. */
-.hero{position:relative;display:grid;min-height:100vh;min-height:100svh;height:100dvh;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);align-items:center;gap:clamp(24px,4vw,64px);padding-block:calc(var(--nav-height) + env(safe-area-inset-top) + 8px) 0;padding-inline:max(clamp(20px,4vw,40px),calc((100vw - var(--container))/2 + 40px))}
-.hero-copy{position:relative;z-index:2;max-width:620px}
+/* Prominent student artwork leads the intro; its intrinsic size lets taller screens scroll instead of clipping it. */
+.hero{position:relative;display:grid;min-height:100vh;min-height:100svh;height:auto;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);align-items:center;gap:clamp(24px,4vw,64px);padding-block:calc(var(--nav-height) + env(safe-area-inset-top) + 8px) 0;padding-inline:max(clamp(20px,4vw,40px),calc((100vw - var(--container))/2 + 40px))}
+.hero-copy{position:relative;z-index:2;max-width:620px;transform:translateY(clamp(-140px,-12svh,-80px))}
 .hero h1{max-width:15ch;margin-block:0 var(--s-4);font-size:var(--fs-h1);line-height:1.02;letter-spacing:-.04em}
 .hero h1 br{display:block}
 .hero-summary{max-width:54ch;color:var(--ink-muted);line-height:1.55;text-wrap:pretty}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-block-start:var(--s-4)}
 .hero-art{position:relative;display:grid;min-width:0;justify-items:center;align-content:center}
 .hero-art::before{position:absolute;inset-block-start:50%;inset-inline-start:50%;width:min(112%,700px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--brand-wash);content:""}
-.hero-boy{position:relative;z-index:1;width:auto;height:min(92svh,calc(100svh - var(--nav-height) - 8px),840px);max-width:100%;object-fit:contain}
+.hero-boy{position:relative;z-index:1;width:min(100%,560px);height:auto;max-width:100%;object-fit:contain}
 
 .section-rail{display:none;position:fixed;z-index:40;inset-block-start:50%;inset-inline-start:max(8px,calc((100vw - var(--container))/2 - 52px));transform:translateY(-50%);padding:4px;border:1px solid rgba(255,255,255,.62);border-radius:var(--r-pill);background:rgba(255,255,255,.68);box-shadow:0 12px 36px rgba(0,0,0,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .section-rail ul{display:grid;gap:var(--s-1);margin:0;padding:0;list-style:none}
@@ -211,11 +211,11 @@ main>section:not(.hero){width:100%;max-width:var(--container);margin-inline:auto
   .mobile-menu a{display:flex;min-width:0;min-height:44px;align-items:center;padding-inline:var(--s-3);border-radius:var(--r-sm);font-weight:550;text-decoration:none;overflow-wrap:anywhere}
   .mobile-menu a:hover{background:var(--bg)}
   .hero{height:auto;min-height:100svh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:var(--s-2);overflow:visible;padding-block-start:calc(var(--nav-height) + env(safe-area-inset-top) + 18px);padding-block-end:var(--s-3);padding-inline:clamp(20px,5vw,40px)}
-  .hero-copy{max-width:680px}
+  .hero-copy{max-width:680px;transform:none}
   .hero h1{max-width:16ch;margin-block-end:var(--s-2);font-size:clamp(2.25rem,8vw,3rem)}
   .hero-actions{margin-block-start:var(--s-3)}
   .hero-art{min-height:0}
-  .hero-boy{height:min(48svh,440px);max-height:100%;max-width:min(94vw,480px)}
+  .hero-boy{width:min(42vw,420px);height:auto;max-height:none;max-width:min(94vw,420px)}
   .hero-art::before{width:min(96vw,500px)}
   .school-grid{gap:var(--s-4)}
   .section-rail{display:none}
@@ -226,7 +226,7 @@ main>section:not(.hero){width:100%;max-width:var(--container);margin-inline:auto
   .hero-actions{display:grid;grid-template-columns:1fr;gap:var(--s-1);margin-block-start:var(--s-3)}
   .hero-actions .btn{width:100%}
   .hero-actions .text-link{justify-content:center}
-  .hero-boy{height:min(48svh,420px);max-width:min(94vw,420px)}
+  .hero-boy{width:min(80vw,420px);max-width:min(94vw,420px)}
   .hero-art::before{width:min(94vw,440px)}
   .flow-steps{gap:var(--s-1)}
   .flow-steps::before{inset-inline:16%}
@@ -252,7 +252,7 @@ main>section:not(.hero){width:100%;max-width:var(--container);margin-inline:auto
   .hero{height:auto;min-height:100svh;grid-template-rows:auto auto;align-content:center;overflow:visible;padding-block-start:calc(var(--nav-height) + env(safe-area-inset-top) + 18px);padding-block-end:var(--s-2)}
   .hero h1{font-size:clamp(2rem,5svh,3rem);margin-block-end:var(--s-2)}
   .hero-art{min-height:0}
-  .hero-boy{height:min(32svh,220px)}
+  .hero-boy{width:min(80vw,420px);height:auto;max-height:none}
   .hero-actions{margin-block-start:var(--s-2)}
   .flow-step{flex-direction:row;align-items:center}
   .flow-detail{min-height:96px}
@@ -263,7 +263,8 @@ main>section:not(.hero){width:100%;max-width:var(--container);margin-inline:auto
   .hero{grid-template-rows:auto auto;padding-block-start:calc(var(--nav-height) + env(safe-area-inset-top) + 10px)}
   .hero h1{font-size:clamp(1.85rem,5svh,2.35rem)}
   .hero-summary{font-size:.94rem;line-height:1.4}
-  .hero-boy{height:min(28svh,170px)}
+  .hero-boy{width:min(42vw,320px);height:auto;max-width:min(94vw,320px);max-height:none}
+  .hero-art::before{width:min(80vw,360px)}
   .flow-steps{gap:var(--s-2)}
   .flow-step{flex-direction:row;align-items:center}
   .flow-number{width:32px;height:32px}
