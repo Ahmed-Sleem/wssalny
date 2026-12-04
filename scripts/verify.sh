@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Centralized verification for the Wssalny static site.
-# Validates archive preservation, hero character/graphic rules, JS syntax,
-# secret hygiene, and (when Chromium is available) multi-viewport layout + interactions.
+# Validates archive preservation, hero character/graphic rules, partner school page,
+# JS syntax, secret hygiene, and multi-viewport layout + interactions.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,6 +10,8 @@ cd "$ROOT_DIR"
 echo "[1/4] Checking repository structure and archive files..."
 for required in \
   "site/index.html" \
+  "site/become-a-partner-school.html" \
+  "site/assets/wssalny-images.js" \
   "site/favicon.svg" \
   "site/archive/wssalny-uploaded-original.html" \
   "site/archive/site-index-before-uploaded-replacement.html" \
@@ -22,13 +24,15 @@ do
   fi
 done
 
-echo "[2/4] Checking hero character constraints, graphics, sections, and JS syntax..."
+echo "[2/4] Checking hero character constraints, removed sections, menu, partner page, and JS syntax..."
 node -e '
 const fs = require("fs");
 const vm = require("vm");
 const html = fs.readFileSync("site/index.html", "utf8");
+const partnerHtml = fs.readFileSync("site/become-a-partner-school.html", "utf8");
+const imgJs = fs.readFileSync("site/assets/wssalny-images.js", "utf8");
 
-// Extract hero stage block
+// Hero stage checks
 const stgMatch = html.match(/<div class="stg"[\s\S]*?<\/header>/);
 if (!stgMatch) throw new Error("Missing hero stage");
 const heroHtml = stgMatch[0];
@@ -41,15 +45,38 @@ for (const marker of ["class=\"arch\"", "data-i=\"clock\"", "data-i=\"qrs\"", "d
   if (!heroHtml.includes(marker)) throw new Error("Hero missing expected graphic/control: " + marker);
 }
 
-if (!html.includes("href=\"favicon.svg\"")) throw new Error("Missing favicon.svg link in head");
+// Pre-scroll header menu must not contain duplicate Trial & price link
+const htNavMatch = html.match(/<div class="ht">[\s\S]*?<nav>([\s\S]*?)<\/nav>/);
+if (!htNavMatch) throw new Error("Missing .ht nav in header");
+if (htNavMatch[1].includes("#price")) throw new Error("Pre-scroll .ht nav must not contain #price (See price link already exists)");
+if (!html.includes("class=\"pl\" href=\"#price\">See price")) throw new Error("Missing See price link in header");
 
-for (const id of ["top", "how", "details", "schools", "price", "faq", "nav", "ov"]) {
-  if (!html.includes(`id="${id}"`)) throw new Error("Missing element id: " + id);
+// Removed #schools section and updated CTA checks
+if (html.includes("id=\"schools\"")) throw new Error("#schools section must be removed from site/index.html");
+if (html.includes("href=\"#schools\"")) throw new Error("Stale #schools link found in site/index.html");
+if (html.includes("Contact sales")) throw new Error("Stale Contact sales button found in site/index.html");
+if (!html.includes("href=\"become-a-partner-school.html\">Become a partner</a>")) {
+  throw new Error("Missing Become a partner link to become-a-partner-school.html");
 }
 
-const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-if (!scriptMatch) throw new Error("Missing inline script");
-new vm.Script(scriptMatch[1]);
+// Detail overlay image must not animate
+if (/\.og \.vis img\{[^}]*animation:\s*fl/.test(html)) {
+  throw new Error("Opened detail card image must not have floating animation");
+}
+
+for (const doc of [
+  { name: "site/index.html", text: html, ids: ["top", "how", "details", "price", "faq", "nav", "ov"] },
+  { name: "site/become-a-partner-school.html", text: partnerHtml, ids: ["top", "overview", "flow", "scope", "faq", "nav", "callModal", "callForm"] }
+]) {
+  if (!doc.text.includes("href=\"favicon.svg\"")) throw new Error(doc.name + " missing favicon.svg link");
+  for (const id of doc.ids) {
+    if (!doc.text.includes(`id="${id}"`)) throw new Error(`${doc.name} missing element id: ${id}`);
+  }
+  const scriptMatch = doc.text.match(/<script>([\s\S]*?)<\/script>/);
+  if (!scriptMatch) throw new Error(doc.name + " missing inline script");
+  new vm.Script(scriptMatch[1]);
+}
+new vm.Script(imgJs);
 console.log("Static HTML/JS checks passed.");
 '
 

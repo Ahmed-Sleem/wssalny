@@ -1,4 +1,4 @@
-// Browser layout & interaction verifier for site/index.html.
+// Browser layout & interaction verifier for site/index.html and site/become-a-partner-school.html.
 // Checks viewport-fit invariants (offsetHeight <= innerHeight, scrollHeight <= clientHeight,
 // scrollWidth <= clientWidth) across desktop, laptop, tablet, and mobile screens plus UI flows.
 
@@ -21,7 +21,8 @@ const VIEWPORTS = [
   { name: "phone-land-667x375", width: 667, height: 375 },
 ];
 
-const targetUrl = "file://" + path.resolve("site/index.html");
+const indexUrl = "file://" + path.resolve("site/index.html");
+const partnerUrl = "file://" + path.resolve("site/become-a-partner-school.html");
 const browser = await chromium.launch({
   args: sparticuz.args,
   executablePath: "/tmp/chromium",
@@ -30,14 +31,14 @@ const browser = await chromium.launch({
 
 const failures = [];
 
-try {
+async function checkViewportLayout(pageUrl, pageLabel, longestFaqIndex) {
   for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
 
-    await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(250);
+    await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(220);
 
     const metrics = await page.evaluate(() => {
       const docOX = document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -52,16 +53,16 @@ try {
     });
 
     if (metrics.docOX > 0) {
-      failures.push(`${vp.name}: horizontal document overflow (${metrics.docOX}px)`);
+      failures.push(`${pageLabel} ${vp.name}: horizontal document overflow (${metrics.docOX}px)`);
     }
     for (const s of metrics.secs) {
-      if (s.offsetH > s.innerH) failures.push(`${vp.name} #${s.id}: height ${s.offsetH} > viewport ${s.innerH}`);
-      if (s.oy > 0) failures.push(`${vp.name} #${s.id}: vertical overflow ${s.oy}px`);
-      if (s.ox > 0) failures.push(`${vp.name} #${s.id}: horizontal overflow ${s.ox}px`);
+      if (s.offsetH > s.innerH) failures.push(`${pageLabel} ${vp.name} #${s.id}: height ${s.offsetH} > viewport ${s.innerH}`);
+      if (s.oy > 0) failures.push(`${pageLabel} ${vp.name} #${s.id}: vertical overflow ${s.oy}px`);
+      if (s.ox > 0) failures.push(`${pageLabel} ${vp.name} #${s.id}: horizontal overflow ${s.ox}px`);
     }
 
     // Open longest FAQ item and ensure #faq still fits viewport
-    await page.locator(".fb").nth(6).click();
+    await page.locator(".fb").nth(longestFaqIndex).click();
     await page.waitForTimeout(650);
     const faqOpen = await page.evaluate(() => {
       const el = document.querySelector("#faq");
@@ -72,28 +73,38 @@ try {
       };
     });
     if (faqOpen.offsetH > faqOpen.innerH || faqOpen.oy > 0) {
-      failures.push(`${vp.name} #faq (open): height=${faqOpen.offsetH}/${faqOpen.innerH}, oy=${faqOpen.oy}`);
+      failures.push(`${pageLabel} ${vp.name} #faq (open): height=${faqOpen.offsetH}/${faqOpen.innerH}, oy=${faqOpen.oy}`);
     }
-    if (errors.length) failures.push(`${vp.name} pageerror: ${errors.join("; ")}`);
+    if (errors.length) failures.push(`${pageLabel} ${vp.name} pageerror: ${errors.join("; ")}`);
     await page.close();
   }
+}
+
+try {
+  await checkViewportLayout(indexUrl, "index", 6);
+  await checkViewportLayout(partnerUrl, "partner", 3);
 
   // Interactive flow verification on desktop and mobile
   for (const vp of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport: vp });
-    await page.goto(targetUrl, { waitUntil: "domcontentloaded" });
+    await page.goto(indexUrl, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(300);
 
-    // 1. Hero characters & QR
+    // 1. Hero characters, pre-scroll menu, removed #schools, QR
     const heroCheck = await page.evaluate(() => ({
       chars: [...document.querySelectorAll(".stg .ch")].map(e => e.dataset.i),
       qrRects: document.querySelectorAll("#qr svg rect").length,
-      stageState: document.querySelector("#stg").dataset.s,
+      hasSchoolsSection: !!document.querySelector("#schools"),
+      htNavHrefs: [...document.querySelectorAll(".ht nav a")].map(a => a.getAttribute("href")),
+      seePriceHref: document.querySelector(".ht .pl")?.getAttribute("href"),
     }));
     if (JSON.stringify(heroCheck.chars) !== JSON.stringify(["student"])) {
       failures.push(`${vp.width}x${vp.height}: expected only ['student'] in hero, got ${JSON.stringify(heroCheck.chars)}`);
     }
     if (heroCheck.qrRects < 20) failures.push(`${vp.width}x${vp.height}: QR SVG failed to render`);
+    if (heroCheck.hasSchoolsSection) failures.push(`${vp.width}x${vp.height}: #schools section still present in index.html`);
+    if (heroCheck.htNavHrefs.includes("#price")) failures.push(`${vp.width}x${vp.height}: pre-scroll .ht nav still has #price`);
+    if (heroCheck.seePriceHref !== "#price") failures.push(`${vp.width}x${vp.height}: header See price link missing`);
 
     // Wait for hero animation to advance beyond state 0, then replay
     await page.waitForTimeout(1900);
@@ -109,7 +120,6 @@ try {
       const cs = getComputedStyle(pn);
       return {
         bg: cs.backgroundColor,
-        shadow: cs.boxShadow,
         scnCounts: [...document.querySelectorAll("#pn .scn")].map(s => s.querySelectorAll("img").length),
       };
     });
@@ -121,25 +131,78 @@ try {
     const step2Active = await page.locator("#sl .si").nth(1).evaluate(e => e.classList.contains("on"));
     if (!step2Active) failures.push(`${vp.width}x${vp.height}: step switcher click failed`);
 
-    // 3. Bento overlay open & Escape close
+    // 3. Bento overlay open, stillness check (no image animation), and Escape close
     await page.locator("#bt .bc").first().click();
     await page.waitForTimeout(950);
-    const ovOpen = await page.locator("#ov").evaluate(e => e.classList.contains("show") && e.classList.contains("full"));
-    if (!ovOpen) failures.push(`${vp.width}x${vp.height}: bento overlay did not open`);
+    const ovCheck = await page.evaluate(() => {
+      const ov = document.querySelector("#ov");
+      const img = document.querySelector("#oc .vis img");
+      const vis = document.querySelector("#oc .vis");
+      return {
+        open: ov.classList.contains("show") && ov.classList.contains("full"),
+        imgAnim: img ? getComputedStyle(img).animationName : null,
+        visTransform: vis ? getComputedStyle(vis).transform : null,
+      };
+    });
+    if (!ovCheck.open) failures.push(`${vp.width}x${vp.height}: bento overlay did not open`);
+    if (ovCheck.imgAnim !== "none") failures.push(`${vp.width}x${vp.height}: overlay image must have no animation, got ${ovCheck.imgAnim}`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(950);
     const ovClosed = await page.locator("#ov").evaluate(e => !e.classList.contains("show"));
     if (!ovClosed) failures.push(`${vp.width}x${vp.height}: bento overlay did not close on Escape`);
 
-    // 4. Scroll reveal, floating nav, price counter to 199
+    // 4. Scroll reveal, floating nav, price counter to 199, and Become a partner navigation
     await page.evaluate(() => document.querySelector("#price").scrollIntoView({ behavior: "instant" }));
     await page.waitForTimeout(1600);
     const navAndPrice = await page.evaluate(() => ({
       navShown: document.querySelector("#nav").classList.contains("show"),
       priceText: document.querySelector("#pn2").textContent.trim(),
+      partnerBtnText: document.querySelector("#price .pk:nth-child(2) a.btn")?.textContent.trim(),
     }));
     if (!navAndPrice.navShown) failures.push(`${vp.width}x${vp.height}: floating nav did not show on scroll`);
     if (navAndPrice.priceText !== "199") failures.push(`${vp.width}x${vp.height}: price counter ended at ${navAndPrice.priceText}, expected 199`);
+    if (navAndPrice.partnerBtnText !== "Become a partner") failures.push(`${vp.width}x${vp.height}: expected 'Become a partner' button, got ${navAndPrice.partnerBtnText}`);
+
+    // 5. Navigate to become-a-partner-school.html and test Book a sales call modal
+    await page.locator("#price .pk:nth-child(2) a.btn").click();
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(250);
+    if (!page.url().endsWith("become-a-partner-school.html")) {
+      failures.push(`${vp.width}x${vp.height}: Become a partner link navigated to ${page.url()}`);
+    }
+
+    await page.locator("header .btn").first().click();
+    await page.waitForTimeout(250);
+    const modalOpen = await page.locator("#callModal").evaluate(e => e.classList.contains("open"));
+    if (!modalOpen) failures.push(`${vp.width}x${vp.height}: Book a sales call modal did not open`);
+
+    // Empty submit should trigger validation error
+    await page.locator("#callForm button[type='submit']").click();
+    const errShown = await page.locator("#callErr").evaluate(e => e.classList.contains("show"));
+    if (!errShown) failures.push(`${vp.width}x${vp.height}: empty sales call form did not show validation error`);
+
+    // Valid submit should show summary & save locally
+    await page.fill("#f-name", "Mona Hassan");
+    await page.fill("#f-school", "Nile International School");
+    await page.fill("#f-place", "New Cairo, Tagamoa");
+    await page.fill("#f-phone", "+20 10 1234 5678");
+    await page.locator("#callForm button[type='submit']").click();
+    await page.waitForTimeout(200);
+    const submitState = await page.evaluate(() => ({
+      okShown: document.querySelector("#callSuccess").classList.contains("show"),
+      summaryText: document.querySelector("#okSummary").textContent,
+      saved: localStorage.getItem("wssalny_partner_call_request"),
+    }));
+    if (!submitState.okShown) failures.push(`${vp.width}x${vp.height}: sales call confirmation did not appear`);
+    for (const val of ["Mona Hassan", "Nile International School", "New Cairo, Tagamoa", "+20 10 1234 5678"]) {
+      if (!submitState.summaryText.includes(val)) failures.push(`${vp.width}x${vp.height}: confirmation missing '${val}'`);
+    }
+    if (!submitState.saved) failures.push(`${vp.width}x${vp.height}: sales call request not stored in localStorage`);
+
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(200);
+    const modalClosed = await page.locator("#callModal").evaluate(e => !e.classList.contains("open"));
+    if (!modalClosed) failures.push(`${vp.width}x${vp.height}: sales call modal did not close on Escape`);
 
     await page.close();
   }
@@ -151,4 +214,4 @@ if (failures.length > 0) {
   console.error("BROWSER VERIFICATION FAILED:\n- " + failures.join("\n- "));
   process.exit(1);
 }
-console.log(`Browser verification passed across all ${VIEWPORTS.length} viewports and interactive flows.`);
+console.log(`Browser verification passed across all ${VIEWPORTS.length} viewports on both pages and interactive flows.`);

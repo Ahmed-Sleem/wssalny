@@ -35,3 +35,16 @@
 - **Tests:** `./scripts/verify.sh` (verifies `[1, 1, 1]` images across the 3 `#how` steps, `rgba(0, 0, 0, 0)` transparent `#pn` background, and `0` viewport overflow across all 12 viewports) + visual screenshot inspection of steps 1–3 on desktop (`1365x768`) and mobile (`390x844`).
 - **Verification output:** `ALL VERIFICATION CHECKS PASSED.`
 - **Self-check:** Only the main illustration renders per step (`driver`, `phones`, `mom`), centered with no grey box, keeping smooth transitions and 3D tilt.
+
+## GAP-007 — Partner school page, `#schools` removal, still `#details` overlay image, and pre-scroll menu cleanup
+- **Files touched:** `site/index.html`, `site/become-a-partner-school.html`, `site/assets/wssalny-images.js`, `scripts/verify.sh`, `scripts/verify_browser.mjs`.
+- **Details:**
+  - Extracted shared `IMG` illustrations into `site/assets/wssalny-images.js` so `site/index.html` and `site/become-a-partner-school.html` reuse the exact same image assets without duplication.
+  - Removed `<section id="schools">` from `site/index.html` and updated nav/footer links to point to `become-a-partner-school.html`.
+  - Created `site/become-a-partner-school.html` covering full school partnership details (`#overview`, `#flow`, `#scope`, `#faq`, `.ct`) with responsive `<= 100svh` layout across all 12 viewports and a "Book a sales call" modal window collecting contact name, school name, school place, and phone number (with validation, local confirmation summary, and copy-details action).
+  - Updated `#price` School partnership CTA in `site/index.html` from disabled `Contact sales` to `<a class="btn o" href="become-a-partner-school.html">Become a partner</a>`.
+  - Removed `animation:fl 5s ease-in-out infinite alternate` and `.vis` slide transform from `#ov` `.og .vis img` so the opened `#details` card image stays still.
+  - Removed duplicate `Trial & price` link from the pre-scroll `.ht nav` menu (retaining `See price →`).
+- **Tests:** `./scripts/verify.sh` across all 12 viewports on both `site/index.html` and `site/become-a-partner-school.html` + interactive flow tests + visual screenshot inspection + break-test.
+- **Verification output:** `Browser verification passed across all 12 viewports on both pages and interactive flows.` and `ALL VERIFICATION CHECKS PASSED.`
+- **Self-check:** All 4 user requests implemented, visually verified on desktop & mobile, and enforced by automated checks.
