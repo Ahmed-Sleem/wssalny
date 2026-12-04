@@ -29,3 +29,9 @@
 - **Tests:** Visual inspection of rendered `site/favicon.svg` + `./scripts/verify.sh` checking file presence and `<link rel="icon" type="image/svg+xml" href="favicon.svg">`.
 - **Verification output:** `ALL VERIFICATION CHECKS PASSED.`
 - **Self-check:** Favicon matches `.lg i` brand mark (`#00D678` rounded square with `#0b0f0d` checkmark) and is linked cleanly in `site/index.html`.
+
+## GAP-006 — Single main image per step & transparent stage in `#how`
+- **Files touched:** `site/index.html`, `scripts/verify_browser.mjs`.
+- **Tests:** `./scripts/verify.sh` (verifies `[1, 1, 1]` images across the 3 `#how` steps, `rgba(0, 0, 0, 0)` transparent `#pn` background, and `0` viewport overflow across all 12 viewports) + visual screenshot inspection of steps 1–3 on desktop (`1365x768`) and mobile (`390x844`).
+- **Verification output:** `ALL VERIFICATION CHECKS PASSED.`
+- **Self-check:** Only the main illustration renders per step (`driver`, `phones`, `mom`), centered with no grey box, keeping smooth transitions and 3D tilt.

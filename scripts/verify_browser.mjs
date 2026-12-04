@@ -103,7 +103,20 @@ try {
     const replayedState = await page.locator("#stg").getAttribute("data-s");
     if (replayedState !== "0") failures.push(`${vp.width}x${vp.height}: Replay did not reset to state 0`);
 
-    // 2. Step switcher
+    // 2. Step switcher & single-image / no-grey-box invariant in #how
+    const howCheck = await page.evaluate(() => {
+      const pn = document.querySelector("#pn");
+      const cs = getComputedStyle(pn);
+      return {
+        bg: cs.backgroundColor,
+        shadow: cs.boxShadow,
+        scnCounts: [...document.querySelectorAll("#pn .scn")].map(s => s.querySelectorAll("img").length),
+      };
+    });
+    if (howCheck.bg !== "rgba(0, 0, 0, 0)") failures.push(`${vp.width}x${vp.height}: #pn expected transparent bg, got ${howCheck.bg}`);
+    if (JSON.stringify(howCheck.scnCounts) !== JSON.stringify([1, 1, 1])) {
+      failures.push(`${vp.width}x${vp.height}: expected 1 image per #how step, got ${JSON.stringify(howCheck.scnCounts)}`);
+    }
     await page.locator("#sl .si").nth(1).click();
     const step2Active = await page.locator("#sl .si").nth(1).evaluate(e => e.classList.contains("on"));
     if (!step2Active) failures.push(`${vp.width}x${vp.height}: step switcher click failed`);
