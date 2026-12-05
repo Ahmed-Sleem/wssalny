@@ -61,3 +61,10 @@
 - **Tests:** `./scripts/verify.sh` (12 viewports + cycle-boundary & image-load assertions), HTTP delayed-asset Playwright test (`2100ms` delay -> verified `cycles === 2`, `splashing: true` at `2350ms`), visual splash frame inspection, and break-test.
 - **Verification output:** `Delayed image test passed` and `ALL VERIFICATION CHECKS PASSED.`
 - **Self-check:** Splash screen opens cleanly after full cycle(s) once images load, and zero demo/concept wording remains.
+
+## GAP-009 — Audited execution plan, contract & decision/source/risk ledgers (`PLAN_CREATION_PLAYBOOK.md`)
+- **Files touched:** `docs/WSSALNY_EXECUTION_PLAN.md`, `docs/WSSALNY_SYSTEM_CONTRACT.md`, `docs/WSSALNY_DECISIONS_AND_SOURCES.md`, `docs/WSSALNY_WEB_ONPREM_ARCHITECTURE_STUDY.md`, `scripts/verify_plan.mjs`, `scripts/verify.sh`.
+- **Details:** Executed Chunks A–F incrementally: discovery & mock-boundary audit, detailed data/authority/crypto/EasyKash/VAPID contract, verified 2026 official source ledger, risk/gap register (`RISK-01`–`RISK-07`), P0–P9 phase cards with mandatory 8-heading gates, end-to-end consistency audit (caught & fixed SW E2E push decryption and atomic guest `sealed_key_blob` wipe), and durable `scripts/verify_plan.mjs` guard.
+- **Tests:** `node scripts/verify_plan.mjs` and `bash scripts/verify.sh` (`[1/4]`–`[3/4]`; `[4/4]` Chromium skipped in sandbox); deliberate mutation removing `R-10` from traceability matrix failed as expected (`Error: Requirement R-10 missing from Execution Plan traceability matrix`) and passed once restored.
+- **Verification output:** `Planning verification passed (10 phase cards, 13 mapped requirements).` and `Secret scan clean.`
+- **Self-check:** Zero premature infrastructure or app code written; P0 EasyKash & custom-domain `rpID` blockers explicitly gated.

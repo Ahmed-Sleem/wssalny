@@ -92,6 +92,9 @@ new vm.Script(imgJs);
 console.log("Static HTML/JS checks passed.");
 '
 
+echo "[2.5/4] Checking planning artifacts & traceability invariants..."
+node "$ROOT_DIR/scripts/verify_plan.mjs"
+
 echo "[3/4] Running secret scan on tracked/site files..."
 if grep -rnE '(ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-----)' site/ docs/ scripts/ README.md 2>/dev/null; then
   echo "FAIL: Potential secret detected!" >&2

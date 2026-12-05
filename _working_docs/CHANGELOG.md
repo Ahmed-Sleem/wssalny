@@ -11,3 +11,10 @@
 - Added a step-by-step animated `#splash` preloader building the Wssalny favicon logo (`site/favicon.svg`) and opening only at a complete cycle boundary once all images finish loading; removed `#how` illustration disclaimer caption, removed the hero `Concept for Egyptian families · 30-day trial` badge, removed all demo/concept/static wording across both pages, and simplified the footer to `© Wssalny`.
 - Added `scripts/verify.sh` and `scripts/verify_browser.mjs` and verified all 12 viewports, interactive flows, secret scan, and break-tests (`ALL VERIFICATION CHECKS PASSED.`).
 - Branch state: committed, pushed, and merged via PR into `main` to deploy GitHub Pages.
+
+## 2026-12-04 session 2
+
+- Studied `OTA_SHELL_APP_ARCHITECTURE_PLAYBOOK.md` and `PLAN_CREATION_PLAYBOOK.md`; completed iterative browser/crypto/payment research and documented exploratory options in `docs/WSSALNY_WEB_ONPREM_ARCHITECTURE_STUDY.md`.
+- Locked Wssalny full-app vision with owner (95% offline single-file PWA on Cloudflare Pages + minimal Workers/D1 edge, 30s rotating QR, Passkeys + First-Claim Guest Lock, EasyKash EGP 199/mo subscription, zero school portal code, Bold Vintage Arabic website, custom domain at Deploy Phase).
+- Authored chunk-by-chunk (Chunks A–F) the audited execution plan (`docs/WSSALNY_EXECUTION_PLAN.md`, P0–P9), detailed system/crypto/billing contract (`docs/WSSALNY_SYSTEM_CONTRACT.md`), and decision/source/risk ledgers (`docs/WSSALNY_DECISIONS_AND_SOURCES.md`).
+- Added durable planning consistency guard `scripts/verify_plan.mjs` (wired into `scripts/verify.sh`) and verified deliberate guard mutation & restore.
