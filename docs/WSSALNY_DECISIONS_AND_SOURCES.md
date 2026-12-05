@@ -1,6 +1,6 @@
 # Wssalny — Decision, Source, Risk & Verification Ledger
 
-> **Status:** Planning Artifact (Chunk A in progress — following `PLAN_CREATION_PLAYBOOK.md`).
+> **Status:** Audited & Ready (`Chunks A–F` complete under `PLAN_CREATION_PLAYBOOK.md` v1.0).
 > **Scope:** Full production plan for Wssalny (Bilingual AR/EN Web App + Vintage Arabic Landing Website + Minimal Always-Free Cloudflare Edge + EasyKash Subscription).
 
 ---
@@ -29,11 +29,11 @@
 | **R-02** | **Minimal Free Cloudflare Edge ($0/mo):** Cloudflare Workers + D1 SQLite used ONLY for Passkey/device registry, First-Claim Guest Lock, encrypted revocation/sync, Web Push (VAPID), and 30-day trial / EasyKash license issuance | **Locked** | Never sleeps; hard-capped free tier |
 | **R-03** | **Zero School Code:** Zero school accounts, zero school admin dashboards, zero school gate hardware in code; schools only visually check Student's green screen | **Locked** | Explicitly excluded by owner |
 | **R-04** | **Parent & Co-Parent Accounts (`010/011/012/015` + Passkeys):** Egyptian mobile number registration + WebAuthn Passkey (`FaceID`/Fingerprint) + non-extractable `Ed25519` (or `ECDSA P-256` fallback) family signing key in `IndexedDB` | **Locked** | Zero-SIM $0 auth; Co-Parent added via face-to-face QR/pair link with equal admin rights |
-| **R-05** | **Student Face-to-Face Pairing & Offline Gate Scanner:** Student pairs phone once via Parent Pairing QR; scans adult QR completely offline using `zxing-wasm` Web Worker + optional native `BarcodeDetector`; displays full-viewport `#00D678` Green Approved Screen with adult's name | **Locked** | Includes manual 6-digit backup code if camera damaged? → **Open/Clarify in Chunk B** |
+| **R-05** | **Student Face-to-Face Pairing & Offline Gate Scanner:** Student pairs phone once via Parent Pairing QR; scans adult QR completely offline using `zxing-wasm` Web Worker + optional native `BarcodeDetector`; displays full-viewport `#00D678` Green Approved Screen with adult's name | **Locked** | Offline fallback: paste `WS1` text / pick QR image; optional online 6-digit gate PIN via Worker |
 | **R-06** | **30-Second Authenticator-Style Changing QR:** Adult/Guest pass rotates every 30s (`slot = Math.floor(utc / 30000)`); signed with ephemeral adult key (`adultPub` signed by Parent); Student verifies signature + `[slot-1..slot+1]` + anti-replay `(passId, slot)` offline | **Locked** | No shared TOTP secret stored on Student's phone |
 | **R-07** | **Regular Pickup Persons (Drivers / Relatives):** Continuing pass with optional recurring schedule/windows, 30s changing QR, ability to view allowed pickup event history, instant edit/revoke by either parent | **Locked** | Synced via Worker when online |
 | **R-08** | **Temporary Guest Links (`#guest=...` + First-Claim Device Lock):** Time-limited (`once`, `1d`, `7d`, `30d`) WhatsApp-shareable URL; guest opens in mobile browser with zero install; First-Claim Lock binds pass in D1 to guest's browser key + optional 4-digit PIN + Parent push alert; guest sees ONLY their own pass & result | **Locked** | Blocks link forwarding to a 2nd device |
-| **R-09** | **Pickup Notifications & Event History:** Student approval records event (`adultName`, `studentName`, `passId`, `approvedAt`) locally + queues Worker outbox → sends **Web Push (VAPID)** to Primary Parent Home Screen PWA (with iOS *Add to Home Screen* onboarding + 1-tap WhatsApp fallback if offline). Indefinite retention; no GPS tracking | **Locked** | Legal/privacy consent & minor-data export/delete controls **Open (P0)** |
+| **R-09** | **Pickup Notifications & Event History:** Student approval records event (`adultName`, `studentName`, `passId`, `approvedAt`) locally + queues Worker outbox → sends **Web Push (VAPID)** to Primary Parent Home Screen PWA (with iOS *Add to Home Screen* onboarding + 1-tap WhatsApp fallback if offline). Indefinite retention; no GPS tracking | **Locked (P0.3 Legal Block)** | Export + `DELETE /v1/family` offboarding locked in Contract §6/Operations; AR/EN Privacy Policy approval gated at `P0.3` (`RISK-07`) |
 | **R-10** | **30-Day Free Trial & EGP 199/mo Subscription via EasyKash:** New family receives 30-day server-tracked trial from signup; after expiry, core pass-issuing/scanning locks until paid via **EasyKash** (`InstaPay`, Wallets, Meeza, Cards, Fawry) → webhook issues **`Ed25519`-signed 30-day Offline License** | **Locked (P0 Blocked for Live)** | EasyKash exact API signature/canonicalization, InstaPay live fee, and individual KYC acceptance **Blocked on P0 doc/account verification** |
 | **R-11** | **Bilingual AR / EN App + Bold Vintage Arabic Website:** Web app supports Arabic (RTL) & English (LTR); landing website gets an Arabic vintage edition (`Rakkas` / `Lalezar` + dark emerald `#0A0F0D`/`#00D678` palette, self-hosted SIL OFL fonts) | **Locked** | Preserves existing English site (`site/index.html`) |
 | **R-12** | **Lead Form Honesty (`become-a-partner-school.html`) & `README.md` Sync:** Partner school call modal must not pretend local `localStorage` is a live server submission; either wire to D1 `leads` endpoint or label/deliver honestly. Update stale `README.md` | **Locked** | Enforces Rule 4 ("No fake completeness") |
@@ -113,5 +113,5 @@
 | **RISK-07** | Legal/privacy review for indefinite retention of minors' pickup events in Egypt | **High** (compliance/trust) | Founder / Legal | **P0 BLOCK** before public launch | Founder-approved AR/EN Privacy Policy & Terms published on site |
 
 ---
-*(Chunk C complete — next step: Chunk D Phase Architecture & Phase Cards in `docs/WSSALNY_EXECUTION_PLAN.md`.)*
+*Ledger audited across Chunks A–F (`PLAN_CREATION_PLAYBOOK.md` v1.0) and verified consistent with Execution Plan and System Contract.*
 

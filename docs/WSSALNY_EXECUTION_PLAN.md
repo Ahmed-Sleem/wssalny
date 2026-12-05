@@ -1,7 +1,7 @@
 # Wssalny — Permanent Execution Plan (`PLAN_CREATION_PLAYBOOK.md`)
 
-> **Status:** Authoring in progress chunk-by-chunk (`Chunk A` complete; `Chunks B–F` upcoming).
-> **Rule:** **Plan before implementation.** Do not provision Cloudflare/EasyKash credentials, databases, or production code until this plan, its contract, and P0 gates are audited and approved.
+> **Status:** Audited & Ready for Execution (`Chunks A–F` complete under `PLAN_CREATION_PLAYBOOK.md` v1.0).
+> **Rule:** **Plan before implementation.** Do not provision Cloudflare/EasyKash credentials, databases, or production code until P0 gates for the target phase are verified.
 
 ---
 
@@ -185,7 +185,7 @@
 - No HTTP routes exposed publicly yet, no real user data, no Paymob/legacy gateway tables.
 
 **Automated proof:**
-- Local D1/Miniflare migration tests verifying: FK enforcement, duplicate `phone_e164` rejected, concurrent `guest_claims` updates succeed **exactly once** (`changes === 1` then `0`), duplicate `provider_ref` rejected, `pending -> paid` runs at most once.
+- Local D1/Miniflare migration tests verifying: FK enforcement, duplicate `phone_e164` rejected, concurrent `guest_claims` updates succeed **exactly once** (`changes === 1` then `0`), duplicate `provider_ref` rejected, `(pending|expired) -> paid` runs at most once (`changes === 1`).
 
 **Manual proof:**
 - Environment: Dev Cloudflare D1 (`wssalny-dev`). Run `wrangler d1 export` and restore into `wssalny-dev-restore`, confirm table counts & `d1_migrations` match.
@@ -233,7 +233,7 @@
 - `#splash` preloader using `LOGO_CONSTRUCTION_ANIMATION_PLAYBOOK.md` (`>=1` cycle + asset-ready gate).
 - **Parent Console:** Add Student, face-to-face Student/Co-Parent QR Pairing, Add/Edit Regular Drivers (`30s` QR), bilingual AR (RTL)/EN toggle, local pickup history + JSON/CSV export.
 - **Regular Adult View:** High-contrast 30-second rotating QR + circular countdown ring + `Screen Wake Lock` (`navigator.wakeLock`).
-- **Student Gate Mode:** Camera scanner (`zxing-wasm` Blob Web Worker + optional `BarcodeDetector` fast path + `visibilitychange` camera cleanup + manual 6-char fallback), full-viewport `#00D678` **Green Approved Screen** with giant adult name + clear non-handover label, and Red Denied Screen.
+- **Student Gate Mode:** Camera scanner (`zxing-wasm` Blob Web Worker + optional `BarcodeDetector` fast path + `visibilitychange` camera cleanup + offline `WS1` text-paste / QR-image-pick fallback and optional online 6-digit gate PIN), full-viewport `#00D678` **Green Approved Screen** with giant adult name + clear non-handover label, and Red Denied Screen.
 
 **Must not build:**
 - No school portal tabs, no GPS tracking, no fake notification successes without P6 sync/push.
@@ -285,7 +285,7 @@
 **Build only:**
 - Worker `GET /v1/license` minting `Ed25519`-signed `licenseToken` (`kid`, `familyId`, `tier: 'trial' | 'paid'`, `exp`).
 - Client enforcement: App displays trial countdown, locks new pass creation & Student gate approvals cleanly once `exp` passes, and prompts 1-tap EasyKash checkout.
-- `POST /v1/billing/checkout` (server-hardcoded `19900` piastres `'EGP'`, `Idempotency-Key`, calls EasyKash DirectPay V1) + `POST /v1/billing/easykash-callback` (verifies `HMAC` over P0-confirmed exact fields, checks `amount_piastres` & `'EGP'`, atomic `pending -> paid` update) + redirect polling screen (`"Confirming payment..."` — never grants access from redirect URL!).
+- `POST /v1/billing/checkout` (server-hardcoded `19900` piastres `'EGP'`, `Idempotency-Key`, calls EasyKash DirectPay V1) + `POST /v1/billing/easykash-callback` (verifies `HMAC` over P0-confirmed exact fields, checks `amount_piastres` & `'EGP'`, atomic `status IN ('pending','expired') AND provider_ref IS NULL -> paid` update so duplicate retries never double-credit and late Fawry/kiosk payments succeed) + redirect polling screen (`"Confirming payment..."` — never grants access from redirect URL!).
 
 **Must not build:**
 - No client-provided amounts/statuses, no live billing keys in repo, no Paymob/Kashier dead drivers.
@@ -312,7 +312,7 @@
 - Bundle self-hosted SIL OFL 1.1 bold vintage Arabic WOFF2 fonts (`Rakkas` / `Lalezar` + readable Arabic body font) in `site/assets/fonts/`.
 - Create Arabic landing & partner pages (`site/ar/index.html`, `site/ar/become-a-partner-school.html` + clean EN ↔ AR switcher) matching Wssalny's `#0A0F0D`/`#00D678` aesthetic and `<= 100svh` viewport rules.
 - Wire `site/index.html` & `site/ar/index.html` `"Start 30-day free trial"` CTAs to the live `/app/` PWA URL.
-- Wire `#callForm` on both EN & AR partner pages to `POST /v1/leads/partner-call` (with Turnstile + D1 `partner_leads` persistence + honest error/offline retry message instead of `localStorage`-only fake success).
+- Wire `#callForm` on both EN & AR partner pages to a new Worker route `worker/src/routes/leads.js` (`POST /v1/leads/partner-call` + Turnstile + D1 `partner_leads` persistence + honest error/offline retry message instead of `localStorage`-only fake success); keep partner pages purely informational + call request (zero school portals/accounts).
 - Update `README.md` to reflect real production product state (removing stale `concept demo` copy).
 
 **Must not build:**
@@ -322,7 +322,7 @@
 - Extend `scripts/verify.sh` + `scripts/verify_browser.mjs` to test BOTH English and Arabic RTL pages across all **12 viewports** (`docOX === 0`, `offsetH <= innerH`, zero console errors, splash cycle gate, lead form validation & real API mock/live status).
 
 **Manual proof:**
-- Visual screenshot review on desktop (`1365x768`) & mobile (`390x844`) inspecting Arabic vintage typography, RTL mirroring, arrow/icon direction, and real `partner_leads` row in staging D1.
+- Environment: Staging HTTPS (`*.pages.dev` + Worker). Actor: Reviewer. Inspect desktop (`1365x768`) & mobile (`390x844`) screenshots for Arabic vintage typography, RTL mirroring, arrow/icon direction, and verify submitting `#callForm` creates a real `partner_leads` row in staging D1.
 
 **Exit gate and permanent record:**
 - Deliberately inject overflow or stale `concept/demo` word in AR/EN site, observe `./scripts/verify.sh` fail, restore, update `_working_docs/*`.
@@ -361,5 +361,5 @@
 - Owner launch go/no-go decision + rollback playbook verified (D1 Time Travel bookmark noted before release); update `_working_docs/{AUDIT_AND_TODO,IMPLEMENTATION_LOG,CHANGELOG}.md` and commit/push release tag.
 
 ---
-*(Chunk D complete — next step: Chunk E Cross-Document Adversarial & Consistency Audit across all planning documents.)*
+*Execution plan audited across Chunks A–F (`PLAN_CREATION_PLAYBOOK.md` v1.0) and verified ready to start at `P0`.*
 

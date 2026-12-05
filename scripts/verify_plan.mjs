@@ -76,5 +76,10 @@ if (!contract.includes("SEALED_KEY_BLOB".toLowerCase()) && !contract.includes("s
 if (!ledger.includes("RISK-01") || !ledger.includes("P0 BLOCK")) {
   throw new Error("Ledger missing P0 BLOCK gate for EasyKash RISK-01");
 }
+for (const [name, text] of [["WSSALNY_EXECUTION_PLAN.md", plan], ["WSSALNY_SYSTEM_CONTRACT.md", contract], ["WSSALNY_DECISIONS_AND_SOURCES.md", ledger]]) {
+  if (/Authoring in progress|Chunk [A-F] complete — next step|Chunk A in progress/i.test(text)) {
+    throw new Error(`Stale drafting status marker found in ${name}`);
+  }
+}
 
 console.log(`Planning verification passed (${PHASES.length} phase cards, ${uniqueReqs.length} mapped requirements).`);
