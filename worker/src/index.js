@@ -21,6 +21,7 @@ import {
 import {
   handleInviteCoParent,
   handleDevicePair,
+  handleDeviceClaim,
   handleRecoverySetup,
   handleRecoverFamily,
   handleDeleteFamily,
@@ -90,6 +91,9 @@ export async function handleRequest(request, env, ctx = {}, nowSec = Math.floor(
     }
     if (method === "POST" && path === "/v1/family/device-pair") {
       return await handleDevicePair(request, env, db, requestId, nowSec);
+    }
+    if (method === "POST" && path === "/v1/family/device-claim") {
+      return await handleDeviceClaim(request, env, db, requestId, nowSec);
     }
     if (method === "POST" && path === "/v1/family/recovery-setup") {
       return await handleRecoverySetup(request, env, db, requestId, nowSec);

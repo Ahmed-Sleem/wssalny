@@ -153,18 +153,22 @@ export async function verifyTurnstileToken(env, token, remoteIp) {
   if (env?.TURNSTILE_BYPASS_LOCAL === "true") return true;
   requireEnvSecrets(env, ["TURNSTILE_SECRET"]);
   if (!token || typeof token !== "string") {
-    throw new ProtocolError("BOT_CHECK_FAILED", "err.auth_failed", 403);
+    throw new ProtocolError("TURNSTILE_REQUIRED", "err.auth_failed", 400);
   }
   const form = new URLSearchParams();
   form.set("secret", env.TURNSTILE_SECRET);
   form.set("response", token);
-  if (remoteIp) form.set("remoteip", remoteIp);
+  if (remoteIp && remoteIp !== "unknown") form.set("remoteip", remoteIp);
 
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+  const fetchImpl = env?.__turnstileFetch || fetch;
+  const res = await fetchImpl("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     body: form,
   });
-  const data = await res.json();
+  if (!res.ok) {
+    throw new ProtocolError("BOT_CHECK_FAILED", "err.auth_failed", 403);
+  }
+  const data = await res.json().catch(() => ({}));
   if (!data?.success) {
     throw new ProtocolError("BOT_CHECK_FAILED", "err.auth_failed", 403);
   }

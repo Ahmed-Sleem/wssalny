@@ -33,9 +33,13 @@ export function renderAuthAndPairingView(locale) {
         <button type="button" class="ws-btn ws-btn-sec" data-action="login-passkey">${escHtml(t(locale, "auth.login_btn"))}</button>
       </div>
       <hr style="border-color:var(--ws-dark-line)">
-      <p class="ws-muted">${escHtml(t(locale, "parent.pair_student"))} / ${escHtml(t(locale, "auth.join_coparent_btn"))}</p>
+      <p class="ws-muted">${escHtml(t(locale, "parent.pair_student"))}</p>
       <textarea id="ws-pair-input" class="ws-textarea" rows="2" placeholder="WSP1...."></textarea>
       <button type="button" class="ws-btn ws-btn-sec" data-action="pair-bundle">${escHtml(t(locale, "parent.pair_student"))}</button>
+      <hr style="border-color:var(--ws-dark-line)">
+      <p class="ws-muted">${escHtml(t(locale, "auth.join_coparent_btn"))}</p>
+      <input id="ws-invite-code" class="ws-input" type="text" placeholder="inv_...">
+      <button type="button" class="ws-btn ws-btn-sec" data-action="join-coparent">${escHtml(t(locale, "auth.join_coparent_btn"))}</button>
       <hr style="border-color:var(--ws-dark-line)">
       <p class="ws-muted">${escHtml(t(locale, "auth.recovery_title"))}</p>
       <input id="ws-recover-phrase" class="ws-input" type="text" placeholder="12 recovery words...">

@@ -7,7 +7,14 @@
  * - DELETE /v1/family (cascade offboarding)
  */
 import { ProtocolError, requireEgyptPhone } from "../../../shared/protocol.js";
-import { randomId, sha256Hex } from "../../../shared/crypto.js";
+import {
+  fromBase64Url,
+  importVerifyKeyB64u,
+  randomId,
+  sha256Hex,
+  utf8ToBytes,
+  verifyBytes,
+} from "../../../shared/crypto.js";
 import { deleteFamilyCascade } from "../db/queries.js";
 import {
   authenticateParentSession,
@@ -76,6 +83,66 @@ export async function handleDevicePair(request, env, db, requestId, nowSec) {
     env,
     201
   );
+}
+
+/**
+ * Allows a newly paired Student/Adult phone (holding a Parent root-signed pairGrant
+ * from face-to-face WSP1 pairing) to register its non-extractable devicePubKey and receive a D1 deviceId.
+ */
+export async function handleDeviceClaim(request, env, db, requestId, nowSec) {
+  const body = await readStrictJsonBody(request, {
+    familyId: { type: "string", required: true, minLen: 6, maxLen: 64 },
+    role: { type: "string", required: true, enum: ["parent", "student", "adult"] },
+    exp: { type: "number", required: true },
+    nonce: { type: "string", required: true, minLen: 8, maxLen: 64 },
+    pairGrantSig: { type: "string", required: true, minLen: 40, maxLen: 256 },
+    devicePubKey: { type: "string", required: true, minLen: 20, maxLen: 256 },
+    deviceAlg: { type: "string", required: false, enum: ["Ed25519", "P-256"] },
+  });
+
+  if (body.exp < nowSec) {
+    throw new ProtocolError("PAIR_GRANT_EXPIRED", "err.expired_license", 401);
+  }
+  await enforceRateLimit(db, `devclaim:${body.familyId}`, 20, 3600, nowSec);
+
+  const fam = await db
+    .prepare("SELECT id, root_pub_key AS rootPubKey, root_alg AS rootAlg FROM families WHERE id = ?")
+    .bind(body.familyId)
+    .first();
+  if (!fam) {
+    throw new ProtocolError("AUTH_FAILED", "err.auth_failed", 401);
+  }
+
+  const alg = fam.rootAlg || "Ed25519";
+  const msg = `WSP1_PAIR:${body.familyId}:${body.role}:${body.exp}:${body.nonce}`;
+  let valid = false;
+  try {
+    const pubKey = await importVerifyKeyB64u(fam.rootPubKey, alg);
+    valid = await verifyBytes(pubKey, fromBase64Url(body.pairGrantSig), utf8ToBytes(msg), alg);
+  } catch {
+    valid = false;
+  }
+  if (!valid) {
+    throw new ProtocolError("INVALID_PAIR_SIG", "err.invalid_signature", 403);
+  }
+
+  const deviceId = randomId("dev_");
+  await db
+    .prepare(
+      `INSERT INTO device_grants (device_id, family_id, role, device_pub_key, device_alg, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      deviceId,
+      body.familyId,
+      body.role,
+      body.devicePubKey,
+      body.deviceAlg || "Ed25519",
+      nowSec
+    )
+    .run();
+
+  return okResponse({ deviceId, familyId: body.familyId, role: body.role }, requestId, request, env, 201);
 }
 
 export async function handleRecoverySetup(request, env, db, requestId, nowSec) {

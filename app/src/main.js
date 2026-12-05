@@ -4,6 +4,8 @@
  * role-based UI rendering, 30-second QR ticker, and offline gate scanner.
  */
 import { applyLocaleToDocument, t } from "./i18n/index.js";
+import { QR_SLOT_SECONDS } from "../../shared/protocol.js";
+import { fromBase64Url } from "../../shared/crypto.js";
 import { AppStateManager } from "./state/app-store.js";
 import { acquireScreenWakeLock } from "./qr/renderer.js";
 import { decodeImageFileQr, startCameraScanner } from "./qr/scanner.js";
@@ -20,9 +22,15 @@ import {
   renderBillingView,
 } from "./ui/views.js";
 import { showGateOverlay } from "./ui/gate-overlay.js";
-import { registerPasskeyAccount, loginPasskeyAccount, apiJson } from "./auth/passkey.js";
+import {
+  registerPasskeyAccount,
+  loginPasskeyAccount,
+  joinCoParentWithPasskey,
+  apiJson,
+} from "./auth/passkey.js";
 import { createDeviceIdentityKeyPair } from "./crypto/keystore.js";
 import { generateRecoveryPhrase } from "./auth/recovery.js";
+import { msUntilSlotBoundary } from "./crypto/pass-token.js";
 
 const state = new AppStateManager();
 let locale = globalThis.localStorage?.getItem("wssalny.locale") || "ar";
@@ -72,8 +80,85 @@ function downloadText(filename, content, mime) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+async function ensureDeviceRegistered() {
+  if (
+    !state.profile ||
+    state.profile.role === "parent" ||
+    state.profile.role === "guest" ||
+    state.profile.deviceId ||
+    !state.profile.pairGrant ||
+    !state.profile.pairGrantSig ||
+    !state.profile.devicePubKey
+  ) {
+    return;
+  }
+  try {
+    const res = await apiJson("/v1/family/device-claim", "POST", {
+      familyId: state.profile.familyId,
+      role: state.profile.pairGrant.role,
+      exp: state.profile.pairGrant.exp,
+      nonce: state.profile.pairGrant.nonce,
+      pairGrantSig: state.profile.pairGrantSig,
+      devicePubKey: state.profile.devicePubKey,
+      deviceAlg: state.profile.deviceAlg || "Ed25519",
+    });
+    state.profile.deviceId = res.deviceId;
+    delete state.profile.pairGrant;
+    delete state.profile.pairGrantSig;
+    await state.store.put("profile", "current", state.profile);
+  } catch {
+    // Retry next online sync
+  }
+}
+
+async function syncFromServer() {
+  if (!state.profile || state.profile.role === "guest") return false;
+  await ensureDeviceRegistered();
+  if (state.profile.role !== "parent" && !state.profile.deviceId) return false;
+  try {
+    const hdrs =
+      state.profile.role !== "parent"
+        ? await state.signDeviceHeaders("GET", "/v1/sync", "")
+        : {};
+    const data = await apiJson("/v1/sync", "GET", undefined, hdrs);
+    if (data.serverTimeSec) {
+      state.profile.serverTimeOffsetMs = data.serverTimeSec * 1000 - Date.now();
+      await state.store.put("profile", "current", state.profile);
+    }
+    return await state.applyRemoteSyncData(data);
+  } catch {
+    return false;
+  }
+}
+
+async function restoreParentSessionProfile(fallbackPhone = "") {
+  const lic = await apiJson("/v1/license", "GET");
+  if (!state.profile) {
+    state.profile = {
+      role: "parent",
+      familyId: lic.familyId,
+      userId: lic.userId,
+      phoneE164: lic.phoneE164 || fallbackPhone,
+      rootPubKey: lic.rootPubKey,
+      rootAlg: lic.rootAlg || "Ed25519",
+      serverTimeOffsetMs: 0,
+    };
+  }
+  state.profile.licenseToken = lic.licenseToken || null;
+  state.profile.licensePublicKeys = lic.licensePublicKeys || state.profile.licensePublicKeys || {};
+  state.profile.vapidPublicKey = lic.vapidPublicKey || state.profile.vapidPublicKey || null;
+  state.profile.trialEndsAt = lic.trialEndsAt ?? state.profile.trialEndsAt;
+  state.profile.paidUntil = lic.paidUntil ?? state.profile.paidUntil;
+  if (lic.serverTimeSec) {
+    state.profile.serverTimeOffsetMs = lic.serverTimeSec * 1000 - Date.now();
+  }
+  await state.store.put("profile", "current", state.profile);
+  await syncFromServer();
+}
+
 async function flushSyncOutbox() {
   if (!state.profile || state.profile.role === "guest" || !state.syncOutbox.length) return;
+  await ensureDeviceRegistered();
   for (const item of [...state.syncOutbox]) {
     try {
       const payload = { evtId: item.id, ciphertextB64: item.ciphertextB64 };
@@ -140,8 +225,24 @@ async function render() {
       bodyHtml += await renderAdultQrView(locale, state, pass);
       if (pass) {
         wakeLock = await acquireScreenWakeLock();
+        const getSlot = () =>
+          Math.floor((Date.now() + (state.profile?.serverTimeOffsetMs || 0)) / (QR_SLOT_SECONDS * 1000));
+        let renderedSlot = getSlot();
         qrTimer = setInterval(() => {
-          if (activeTab === "adult") render();
+          if (activeTab !== "adult") return;
+          const nowMs = Date.now();
+          if (getSlot() !== renderedSlot) {
+            render();
+            return;
+          }
+          const remSec = Math.ceil(
+            msUntilSlotBoundary(nowMs, state.profile?.serverTimeOffsetMs || 0) / 1000
+          );
+          const pct = Math.max(0, Math.min(100, (remSec / QR_SLOT_SECONDS) * 100));
+          const cd = document.getElementById("ws-slot-countdown");
+          const fg = document.querySelector(".ws-ring .fg");
+          if (cd) cd.textContent = `${remSec}s`;
+          if (fg) fg.setAttribute("stroke-dashoffset", (100 - pct).toFixed(1));
         }, 1000);
       }
     } else if (activeTab === "student") {
@@ -214,6 +315,7 @@ function bindHandlers(root) {
           phoneE164: phone,
           rootKeyPair: rootKp,
         });
+        await syncLicenseFromServer();
         transientExtra.recoveryWords = phrase;
         activeTab = "parent";
         return render();
@@ -221,19 +323,33 @@ function bindHandlers(root) {
       if (action === "login-passkey") {
         const phone = document.getElementById("ws-phone")?.value || "";
         await loginPasskeyAccount({ phone });
+        await restoreParentSessionProfile(phone);
+        activeTab = "parent";
         return render();
       }
       if (action === "pair-bundle") {
         const raw = document.getElementById("ws-pair-input")?.value?.trim() || "";
         await state.pairFromBundleString(raw);
+        await ensureDeviceRegistered();
+        await syncLicenseFromServer();
         activeTab = state.profile.role === "student" ? "student" : "adult";
+        return render();
+      }
+      if (action === "join-coparent") {
+        const inviteCode = document.getElementById("ws-invite-code")?.value?.trim() || "";
+        const phone = document.getElementById("ws-phone")?.value || "";
+        await joinCoParentWithPasskey({ inviteCode, phone });
+        await restoreParentSessionProfile(phone);
+        activeTab = "parent";
         return render();
       }
       if (action === "recover-family") {
         const phone = document.getElementById("ws-phone")?.value || "";
         const recoveryPhrase = document.getElementById("ws-recover-phrase")?.value || "";
         await apiJson("/v1/family/recover", "POST", { phone, recoveryPhrase });
-        showToast("Recovered session");
+        await restoreParentSessionProfile(phone);
+        activeTab = "parent";
+        return render();
       }
       if (action === "add-student") {
         const name = document.getElementById("ws-student-name")?.value || "";
@@ -292,8 +408,13 @@ function bindHandlers(root) {
         }
         const perm = await Notification.requestPermission();
         if (perm !== "granted") return showToast("Permission denied");
+        if (!state.profile?.vapidPublicKey) await syncLicenseFromServer();
         const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        const subOpts = { userVisibleOnly: true };
+        if (state.profile?.vapidPublicKey) {
+          subOpts.applicationServerKey = fromBase64Url(state.profile.vapidPublicKey);
+        }
+        const sub = await reg.pushManager.subscribe(subOpts);
         const json = sub.toJSON();
         await apiJson("/v1/push/subscribe", "POST", {
           endpoint: json.endpoint,
@@ -415,6 +536,8 @@ function runSplashWithReadyGate(readyPromise) {
 
 export async function syncLicenseFromServer() {
   if (!state.profile || state.profile.role === "guest") return null;
+  await ensureDeviceRegistered();
+  if (state.profile.role !== "parent" && !state.profile.deviceId) return null;
   try {
     const hdrs =
       state.profile.role !== "parent"
@@ -422,6 +545,13 @@ export async function syncLicenseFromServer() {
         : {};
     const lic = await apiJson("/v1/license", "GET", undefined, hdrs);
     state.profile.licenseToken = lic.licenseToken || null;
+    if (lic.licensePublicKeys) {
+      state.profile.licensePublicKeys = {
+        ...(state.profile.licensePublicKeys || {}),
+        ...lic.licensePublicKeys,
+      };
+    }
+    if (lic.vapidPublicKey) state.profile.vapidPublicKey = lic.vapidPublicKey;
     state.profile.trialEndsAt = lic.trialEndsAt ?? state.profile.trialEndsAt;
     state.profile.paidUntil = lic.paidUntil ?? state.profile.paidUntil;
     if (lic.serverTimeSec) {
@@ -444,9 +574,12 @@ export async function bootApp() {
     transientExtra.confirmingPayment = true;
   }
   const initPromise = state.hydrate().then(async () => {
-    if (transientExtra.confirmingPayment) {
-      const lic = await syncLicenseFromServer();
-      if (lic?.tier === "paid") transientExtra.confirmingPayment = false;
+    if (state.profile && globalThis.navigator?.onLine !== false) {
+      await syncLicenseFromServer();
+      await syncFromServer();
+      if (transientExtra.confirmingPayment && state.profile.paidUntil > Math.floor(Date.now() / 1000)) {
+        transientExtra.confirmingPayment = false;
+      }
     }
     return render();
   });
@@ -455,6 +588,9 @@ export async function bootApp() {
   globalThis.addEventListener?.("online", () => {
     flushSyncOutbox().catch(() => {});
     syncLicenseFromServer().catch(() => {});
+    syncFromServer().then((changed) => {
+      if (changed) render();
+    }).catch(() => {});
     render();
   });
   globalThis.addEventListener?.("offline", () => render());

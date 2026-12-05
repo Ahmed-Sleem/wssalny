@@ -105,3 +105,17 @@ export async function loginPasskeyAccount({ phone }) {
     assertion: serializeAuthenticationCredential(cred),
   });
 }
+
+export async function joinCoParentWithPasskey({ inviteCode, phone }) {
+  const { challengeId, options } = await apiJson("/v1/auth/join-family-options", "POST", {
+    inviteCode,
+    phone,
+  });
+  const cred = await navigator.credentials.create({
+    publicKey: toPublicKeyCreationOptions(options),
+  });
+  return apiJson("/v1/auth/join-family-verify", "POST", {
+    challengeId,
+    attestation: serializeRegistrationCredential(cred),
+  });
+}

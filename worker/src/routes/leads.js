@@ -1,29 +1,10 @@
 import { ProtocolError } from "../../../shared/protocol.js";
-import { enforceRateLimit, okResponse, readStrictJsonBody } from "../middleware/security.js";
-
-async function verifyTurnstile(env, token, ip) {
-  if (!env.TURNSTILE_SECRET) return true;
-  if (!token || typeof token !== "string") {
-    throw new ProtocolError("TURNSTILE_REQUIRED", "err.invalid_body", 400);
-  }
-  const fetchImpl = env.__turnstileFetch || globalThis.fetch;
-  const form = new URLSearchParams();
-  form.set("secret", env.TURNSTILE_SECRET);
-  form.set("response", token);
-  if (ip && ip !== "unknown") form.set("remoteip", ip);
-  const res = await fetchImpl("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    body: form,
-  });
-  if (!res.ok) {
-    throw new ProtocolError("TURNSTILE_FAILED", "err.invalid_body", 403);
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!data?.success) {
-    throw new ProtocolError("TURNSTILE_FAILED", "err.invalid_body", 403);
-  }
-  return true;
-}
+import {
+  enforceRateLimit,
+  okResponse,
+  readStrictJsonBody,
+  verifyTurnstileToken,
+} from "../middleware/security.js";
 
 export async function handlePartnerCallLead(request, env, db, requestId, nowSec) {
   const body = await readStrictJsonBody(request, {
@@ -48,7 +29,9 @@ export async function handlePartnerCallLead(request, env, db, requestId, nowSec)
   }
 
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  await verifyTurnstile(env, body.turnstileToken, ip);
+  if (env?.TURNSTILE_SECRET && !String(env.TURNSTILE_SECRET).startsWith("REPLACE_")) {
+    await verifyTurnstileToken(env, body.turnstileToken, ip);
+  }
   await enforceRateLimit(db, `lead:${ip}`, 5, 3600, nowSec);
 
   const leadId = crypto.randomUUID();

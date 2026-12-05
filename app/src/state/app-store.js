@@ -18,6 +18,7 @@ import {
   generateSigningKeyPair,
   exportPublicKeyB64u,
   importSignKeyB64u,
+  signBytes,
 } from "../../../shared/crypto.js";
 import {
   createDeviceIdentityKeyPair,
@@ -25,6 +26,7 @@ import {
   exportAesKeyB64u,
   importAesKeyB64u,
   encryptSyncJson,
+  decryptSyncJson,
   sealBlobWithSecret,
   unsealBlobWithSecret,
 } from "../crypto/keystore.js";
@@ -107,9 +109,23 @@ export class AppStateManager {
    * Parent creates a face-to-face pairing bundle (`WSP1.<b64u(json)>`) for a Student phone
    * or a Co-Parent / Regular Adult phone. Never used for Temporary Guests.
    */
-  async createFaceToFacePairingBundle(role = "student") {
+  async createFaceToFacePairingBundle(role = "student", nowSec = Math.floor(Date.now() / 1000)) {
     if (!this.profile) throw new Error("No active parent profile");
     const syncKeyB64u = this.familySyncKey ? await exportAesKeyB64u(this.familySyncKey) : null;
+    let pairGrant = null;
+    let pairGrantSig = null;
+    if (this.rootKeyPair?.privateKey) {
+      const exp = nowSec + 86400;
+      const nonce = randomId("pg_");
+      const msg = `WSP1_PAIR:${this.profile.familyId}:${role}:${exp}:${nonce}`;
+      const sig = await signBytes(
+        this.rootKeyPair.privateKey,
+        utf8ToBytes(msg),
+        this.rootKeyPair.alg || "Ed25519"
+      );
+      pairGrant = { role, exp, nonce };
+      pairGrantSig = toBase64Url(sig);
+    }
     const payload = {
       v: 1,
       role,
@@ -120,6 +136,7 @@ export class AppStateManager {
       licensePublicKeys: this.profile.licensePublicKeys,
       syncKeyB64u,
       students: this.students,
+      ...(pairGrant ? { pairGrant, pairGrantSig } : {}),
     };
     return `${PAIRING_PREFIX}.${toBase64Url(utf8ToBytes(JSON.stringify(payload)))}`;
   }
@@ -145,12 +162,49 @@ export class AppStateManager {
       deviceId: deviceId || null,
       devicePubKey: deviceKeyPair.pubB64u,
       deviceAlg: deviceKeyPair.alg,
+      pairGrant: payload.pairGrant || null,
+      pairGrantSig: payload.pairGrantSig || null,
     };
     this.students = payload.students || [];
     await this.store.put("keystore", "device", deviceKeyPair);
     await this.store.put("profile", "current", this.profile);
     await this.store.put("profile", "students", this.students);
     return this.profile;
+  }
+
+  async applyRemoteSyncData({ revocations = [], events = [] } = {}) {
+    let changed = false;
+    for (const r of revocations) {
+      if (r?.passId && !this.revokedIds.has(r.passId)) {
+        this.revokedIds.add(r.passId);
+        changed = true;
+      }
+    }
+    if (changed) {
+      await this.store.put("revoked_cache", "ids", {
+        revokedIds: [...this.revokedIds],
+        usedOneTimePassIds: [...this.usedOneTimePassIds],
+      });
+    }
+    if (this.familySyncKey && Array.isArray(events)) {
+      const seen = new Set(this.pickupHistory.map((e) => e.evtId));
+      for (const item of events) {
+        if (item?.kind !== "pickup_receipt" || !item.ciphertextB64) continue;
+        try {
+          const evt = await decryptSyncJson(this.familySyncKey, item.ciphertextB64);
+          if (evt?.evtId && !seen.has(evt.evtId)) {
+            seen.add(evt.evtId);
+            this.pickupHistory.push(evt);
+            await this.store.put("pickup_history", evt.evtId, evt);
+            changed = true;
+          }
+        } catch {
+          // Skip undecryptable entry
+        }
+      }
+      this.pickupHistory.sort((a, b) => b.approvedAt - a.approvedAt);
+    }
+    return changed;
   }
 
   async signDeviceHeaders(method, pathname, rawBody = "", nowSec = Math.floor(Date.now() / 1000)) {

@@ -1,9 +1,10 @@
 /**
- * Builds the Wssalny offline PWA into dist/app/:
+ * Builds the Wssalny offline PWA into dist/app/ and combined Cloudflare Pages bundle into dist/pages/:
  *  - Bundles app/src/main.js via esbuild (zero external requests)
  *  - Inlines shared/tokens.css + app/src/styles/app.css + JS into single-file dist/app/index.html
  *  - Copies self-hosted zxing_reader.wasm, favicon.svg, manifest.webmanifest
  *  - Computes SHA-256 hashes of all precached files and injects manifest into dist/app/sw.js
+ *  - Assembles dist/pages/ (site/ + dist/app/ at /app/ + _headers with strict SHA-256 CSP)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -12,10 +13,15 @@ import { build } from "esbuild";
 
 const ROOT = process.cwd();
 const DIST_APP = path.join(ROOT, "dist", "app");
+const DIST_PAGES = path.join(ROOT, "dist", "pages");
 fs.mkdirSync(DIST_APP, { recursive: true });
 
 function sha256Hex(bufOrStr) {
   return crypto.createHash("sha256").update(bufOrStr).digest("hex");
+}
+
+function sha256B64(str) {
+  return crypto.createHash("sha256").update(str, "utf8").digest("base64");
 }
 
 function escapeInlineScript(js) {
@@ -24,6 +30,17 @@ function escapeInlineScript(js) {
 
 function escapeInlineStyle(css) {
   return css.replace(/<\/style/gi, "<\\/style");
+}
+
+function copyDirFiltered(src, dst, skipNames = new Set()) {
+  fs.mkdirSync(dst, { recursive: true });
+  for (const ent of fs.readdirSync(src, { withFileTypes: true })) {
+    if (skipNames.has(ent.name)) continue;
+    const s = path.join(src, ent.name);
+    const d = path.join(dst, ent.name);
+    if (ent.isDirectory()) copyDirFiltered(s, d, skipNames);
+    else fs.copyFileSync(s, d);
+  }
 }
 
 export async function buildApp() {
@@ -54,6 +71,11 @@ export async function buildApp() {
   const splashHtmlPath = path.join(ROOT, "app", "src", "splash.html");
   const splashHtml = fs.existsSync(splashHtmlPath) ? fs.readFileSync(splashHtmlPath, "utf8") : "";
 
+  const inlineStyleBody = escapeInlineStyle(tokensCss + "\n" + splashCss + "\n" + appCss);
+  const inlineScriptBody = escapeInlineScript(bundledJs);
+  const styleHash = sha256B64(inlineStyleBody);
+  const scriptHash = sha256B64(inlineScriptBody);
+
   const html = `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -63,12 +85,12 @@ export async function buildApp() {
 <title>Wssalny — وصّلني</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <link rel="manifest" href="./manifest.webmanifest">
-<style>${escapeInlineStyle(tokensCss + "\n" + splashCss + "\n" + appCss)}</style>
+<style>${inlineStyleBody}</style>
 </head>
 <body>
 ${splashHtml}
 <div id="app"></div>
-<script>${escapeInlineScript(bundledJs)}</script>
+<script>${inlineScriptBody}</script>
 </body>
 </html>
 `;
@@ -107,10 +129,22 @@ ${splashHtml}
   );
   fs.writeFileSync(path.join(DIST_APP, "sw.js"), swSrc, "utf8");
 
-  return { distDir: DIST_APP, cacheVersion, assetFiles };
+  // Assemble combined Cloudflare Pages output (`dist/pages/`)
+  fs.rmSync(DIST_PAGES, { recursive: true, force: true });
+  copyDirFiltered(path.join(ROOT, "site"), DIST_PAGES, new Set(["archive"]));
+  copyDirFiltered(DIST_APP, path.join(DIST_PAGES, "app"));
+  const headersContent = `/app/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-${scriptHash}'; style-src 'self' 'sha256-${styleHash}'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'
+`;
+  fs.writeFileSync(path.join(DIST_PAGES, "_headers"), headersContent, "utf8");
+
+  return { distDir: DIST_APP, pagesDir: DIST_PAGES, cacheVersion, assetFiles, scriptHash, styleHash };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const res = await buildApp();
-  console.log(`Built Wssalny PWA (${Object.keys(res.assetFiles).length} precached assets, cache ${res.cacheVersion}).`);
+  console.log(`Built Wssalny PWA (${Object.keys(res.assetFiles).length} precached assets, cache ${res.cacheVersion}) + dist/pages/.`);
 }
