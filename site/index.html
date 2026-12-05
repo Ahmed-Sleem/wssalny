@@ -3,12 +3,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="theme-color" content="#00D678">
-<meta name="description" content="Wssalny is a concept for Egyptian families: share a time-limited pickup pass and get an update when the student app approves it.">
+<meta name="description" content="Wssalny for Egyptian families: share a time-limited pickup pass and get an update when the student app approves it.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>:root{--bg:#fbfcfb;--g1:#f2f5f3;--g2:#e6ebe8;--g3:#cdd5d0;--ink:#0b0f0d;--ink2:#56615b;--ink3:#97a39c;--line:#e5eae7;--acc:#00D678;--accd:#00A85C;--tint:#e6fbf0;--pad:clamp(16px,4vw,56px);color-scheme:light;box-sizing:border-box}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:0}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.015em;overflow-x:hidden}
+body.splashing{overflow:hidden}
+body.splashing .hero h1 .w span,body.splashing .hero h1 em::after,body.splashing .hero .fade{animation-play-state:paused!important}
+/* splash screen */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff 0%,var(--bg) 56%,#eef4f0 100%);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1),visibility .65s}
+#splash.done{opacity:0;transform:scale(1.03);visibility:hidden;pointer-events:none}
+.sp-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .22s ease,transform .22s ease}
+#splash.sp-fade .sp-wrap{opacity:0;transform:scale(.96)}
+.sp-svg{width:clamp(132px,22vw,176px);height:auto;overflow:visible}
+.sp-ring-outer{fill:none;stroke:rgba(0,168,92,.28);stroke-width:1.1;stroke-dasharray:100;stroke-dashoffset:100;transform-origin:80px 80px;opacity:0}
+.sp-ring-inner{fill:none;stroke:rgba(11,15,13,.15);stroke-width:.95;stroke-dasharray:3.5 3.5;transform-origin:80px 80px;opacity:0}
+.sp-axis,.sp-diag{fill:none;stroke:rgba(11,15,13,.16);stroke-width:.85;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sp-corner{fill:none;stroke:rgba(0,168,92,.36);stroke-width:.95;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sp-ticks circle{fill:var(--accd);opacity:0;transform-box:fill-box;transform-origin:center}
+.sp-wire-base{fill:none;stroke:var(--g3);stroke-width:1.6;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sp-wire-accent{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sp-fill{fill:var(--acc);transform-origin:80px 80px;transform:scale(.3);opacity:0}
+.sp-sheen{opacity:0;transform:translateX(-110px) rotate(24deg);transform-origin:80px 80px}
+.sp-chk-guide{fill:none;stroke:rgba(11,15,13,.24);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.sp-chk{fill:none;stroke:var(--ink);stroke-width:7.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100}
+.sp-pulse{fill:none;stroke:var(--acc);stroke-width:2.2;transform-origin:80px 80px;opacity:0}
+.sp-word{font-size:clamp(19px,2.8vw,23px);font-weight:800;letter-spacing:.06em;color:var(--ink);opacity:0;transform:translateY(8px)}
+#splash.sp-run .sp-ring-outer{animation:spRingOut 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-ring-inner{animation:spRingIn 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-axis{animation:spAxis 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-diag{animation:spDiag 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-corner{animation:spCorner 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-ticks circle{animation:spTicks 1.85s ease forwards}
+#splash.sp-run .sp-wire-base{animation:spWireBase 1.85s cubic-bezier(.3,0,.2,1) forwards}
+#splash.sp-run .sp-wire-accent{animation:spWireAcc 1.85s cubic-bezier(.3,0,.2,1) forwards}
+#splash.sp-run .sp-fill{animation:spFill 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-sheen{animation:spSheen 1.85s ease-in-out forwards}
+#splash.sp-run .sp-chk-guide{animation:spChkGuide 1.85s cubic-bezier(.22,1,.36,1) forwards}
+#splash.sp-run .sp-chk{animation:spChk 1.85s cubic-bezier(.4,0,.2,1) forwards}
+#splash.sp-run .sp-pulse{animation:spPulse 1.85s cubic-bezier(.16,1,.3,1) forwards}
+#splash.sp-run .sp-word{animation:spWord 1.85s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes spRingOut{0%{stroke-dashoffset:100;opacity:0;transform:rotate(-80deg) scale(.86)}24%{stroke-dashoffset:0;opacity:1;transform:rotate(0deg) scale(1)}64%{opacity:1;transform:rotate(22deg) scale(1)}84%,100%{stroke-dashoffset:0;opacity:0;transform:rotate(40deg) scale(1.09)}}
+@keyframes spRingIn{0%{opacity:0;transform:rotate(60deg) scale(.85)}22%{opacity:1;transform:rotate(0deg) scale(1)}64%{opacity:.9;transform:rotate(-28deg) scale(1)}82%,100%{opacity:0;transform:rotate(-45deg) scale(1.06)}}
+@keyframes spAxis{0%{stroke-dashoffset:100;opacity:0}10%{opacity:1}32%{stroke-dashoffset:0;opacity:1}62%{opacity:.8}80%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes spDiag{0%,6%{stroke-dashoffset:100;opacity:0}16%{opacity:.75}38%{stroke-dashoffset:0;opacity:.75}62%{opacity:.55}80%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes spCorner{0%,12%{stroke-dashoffset:100;opacity:0}22%{opacity:1}44%{stroke-dashoffset:0;opacity:1}64%{opacity:.85}80%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes spTicks{0%,14%{opacity:0;transform:scale(0)}26%,60%{opacity:1;transform:scale(1)}78%,100%{opacity:0;transform:scale(.4)}}
+@keyframes spWireBase{0%,18%{stroke-dashoffset:100;opacity:0}26%{opacity:1}54%{stroke-dashoffset:0;opacity:1}70%{opacity:.9}84%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes spWireAcc{0%,25%{stroke-dashoffset:100;opacity:0}32%{opacity:1}62%{stroke-dashoffset:0;opacity:1}72%{opacity:1}85%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes spFill{0%,45%{transform:scale(.32);opacity:0}64%{transform:scale(1.03);opacity:1}72%,100%{transform:scale(1);opacity:1}}
+@keyframes spSheen{0%,58%{opacity:0;transform:translateX(-95px) rotate(24deg)}66%{opacity:1}84%{opacity:0;transform:translateX(125px) rotate(24deg)}100%{opacity:0}}
+@keyframes spChkGuide{0%,60%{stroke-dashoffset:100;opacity:0}66%{opacity:.9}78%{stroke-dashoffset:0;opacity:.8}86%,100%{opacity:0}}
+@keyframes spChk{0%,66%{stroke-dashoffset:100}86%,100%{stroke-dashoffset:0}}
+@keyframes spPulse{0%,80%{opacity:0;transform:scale(.96)}86%{opacity:.55;transform:scale(1.06)}100%{opacity:0;transform:scale(1.44)}}
+@keyframes spWord{0%,72%{opacity:0;transform:translateY(8px);letter-spacing:.06em}90%,100%{opacity:1;transform:none;letter-spacing:-.05em}}
 a,button{color:inherit;text-decoration:none;font:inherit;border:0;background:none;cursor:pointer}
 img{display:block}.gt{color:var(--accd)}
 .lb{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
@@ -187,11 +236,12 @@ footer{max-width:1380px;margin:clamp(24px,5svh,80px) auto 0;padding:clamp(16px,2
 .cl{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:var(--pad);z-index:5;width:clamp(42px,6svh,56px);height:clamp(42px,6svh,56px);border-radius:50%;background:var(--ink);transform:scale(0) rotate(-120deg);transition:transform .7s cubic-bezier(.34,1.56,.64,1),background .3s}#ov.full .cl{transform:none;transition-delay:.75s,0s}#ov.full .cl:hover{transform:rotate(90deg) scale(1.1);background:var(--acc);transition-delay:0s}.cl::before,.cl::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:#fff;border-radius:2px;transform:rotate(45deg)}.cl:hover::before,.cl:hover::after{background:var(--ink)}.cl::after{transform:rotate(-45deg)}
 @media(max-width:820px){.og{grid-template-columns:1fr}.og .vis{order:-1;aspect-ratio:1.4;max-height:36svh}}
 #toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,140px);z-index:120;padding:13px 20px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}#toast.show{transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.rv,.fade{opacity:1;transform:none}h1 .w span{transform:none}}</style></head><body>
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}.rv,.fade{opacity:1;transform:none}h1 .w span{transform:none}}</style></head><body class="splashing">
+<div id="splash" aria-hidden="true"><div class="sp-wrap"><svg class="sp-svg" viewBox="0 0 160 160" width="160" height="160"><defs><clipPath id="sp-clip"><rect x="48" y="48" width="64" height="64" rx="20"/></clipPath><linearGradient id="sp-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="45%" stop-color="#fff" stop-opacity=".44"/><stop offset="55%" stop-color="#fff" stop-opacity=".44"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g><circle class="sp-ring-outer" cx="80" cy="80" r="66" pathLength="100"/><circle class="sp-ring-inner" cx="80" cy="80" r="50" pathLength="100"/><line class="sp-axis" x1="80" y1="8" x2="80" y2="152" pathLength="100"/><line class="sp-axis" x1="8" y1="80" x2="152" y2="80" pathLength="100"/><line class="sp-diag" x1="28" y1="28" x2="132" y2="132" pathLength="100"/><line class="sp-diag" x1="132" y1="28" x2="28" y2="132" pathLength="100"/><circle class="sp-corner" cx="68" cy="68" r="20" pathLength="100"/><circle class="sp-corner" cx="92" cy="92" r="20" pathLength="100"/><g class="sp-ticks"><circle cx="80" cy="14" r="1.8"/><circle cx="146" cy="80" r="1.8"/><circle cx="80" cy="146" r="1.8"/><circle cx="14" cy="80" r="1.8"/></g></g><rect class="sp-pulse" x="48" y="48" width="64" height="64" rx="20"/><rect class="sp-wire-base" x="48" y="48" width="64" height="64" rx="20" pathLength="100"/><rect class="sp-wire-accent" x="48" y="48" width="64" height="64" rx="20" pathLength="100"/><g clip-path="url(#sp-clip)"><rect class="sp-fill" x="48" y="48" width="64" height="64" rx="20"/><rect class="sp-sheen" x="16" y="32" width="52" height="96" fill="url(#sp-sheen)"/></g><g transform="translate(48,48)"><path class="sp-chk-guide" d="M19 33.5 28 42.5 46 22.5" pathLength="100"/><path class="sp-chk" d="M19 33.5 28 42.5 46 22.5" pathLength="100"/></g></svg><div class="sp-word">Wssalny</div></div></div>
 <nav id="nav" class="gl"><a class="lg" href="#top"><i></i>Wssalny</a><a class="lk" href="#how">How it works</a><a class="lk" href="#details">Details</a><a class="lk" href="become-a-partner-school.html">Become a partner</a><a class="btn" href="#price">Trial &amp; price</a></nav>
 
 <header class="hero" id="top"><div class="ht"><a class="lg" href="#top"><i></i>Wssalny</a><nav><a href="#how">How it works</a><a href="#details">What to know</a><a href="become-a-partner-school.html">Become a partner</a></nav><a class="pl" href="#price">See price →</a></div>
-<div class="hb"><div><span class="kk fade" style="--i:0"><i></i>Concept for Egyptian families · 30-day trial</span>
+<div class="hb"><div>
 <h1><span class="w" style="--i:0"><span>Plans</span></span> <span class="w" style="--i:1"><span>change.</span></span><br><span class="w" style="--i:2"><span>Pickup,</span></span> <span class="w" style="--i:3"><span>made</span></span> <span class="w" style="--i:4"><em><span>simple.</span></em></span></h1>
 <p class="sub fade" style="--i:2">Share a time-limited pickup pass. The student app scans the adult’s changing QR, and the primary parent gets an update.</p>
 <div class="row fade" style="--i:3"><a class="btn" href="#price">See trial &amp; price</a><a class="btn o" href="#how">How it works</a></div>
@@ -200,30 +250,38 @@ footer{max-width:1380px;margin:clamp(24px,5svh,80px) auto 0;padding:clamp(16px,2
 <img class="ch c2" data-i="student" alt="Illustration of a student holding a phone">
 <img class="stk" data-i="clock" alt="" style="right:2%;top:2%;--d:14"><img class="stk" data-i="qrs" alt="" style="left:1%;bottom:4%;--d:22;width:7cqw"><img class="stk" data-i="gate" alt="" style="right:6%;bottom:6%;--d:10;width:7cqw">
 <svg class="bm" viewBox="0 0 100 91" preserveAspectRatio="none"><path class="b1" d="M26 30 C34 40 40 46 47 54"/><path class="b2" d="M60 20 C74 12 80 22 84 30"/></svg>
-<div class="cd pa"><small>Pickup pass</small><b>Omar · Driver</b><div class="rg"><svg viewBox="0 0 36 36"><circle class="b" cx="18" cy="18" r="15.9"/><circle class="f" cx="18" cy="18" r="15.9" pathLength="100"/></svg></div><div class="qr" id="qr"></div><small style="margin:0">Changing QR · demo</small></div>
+<div class="cd pa"><small>Pickup pass</small><b>Omar · Driver</b><div class="rg"><svg viewBox="0 0 36 36"><circle class="b" cx="18" cy="18" r="15.9"/><circle class="f" cx="18" cy="18" r="15.9" pathLength="100"/></svg></div><div class="qr" id="qr"></div><small style="margin:0">Changing QR · live pass</small></div>
 <div class="cd pb"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path d="M11 21l6 6 12-13"/></svg><small style="color:rgba(11,15,13,.6)">Student app</small><b>Approved</b>Omar · Driver</div>
 <div class="cd pc"><div class="h"><i></i>Wssalny<span>now</span></div><b>Pickup approved</b>Omar was approved for Ali · 2:05 PM</div>
-</div><div class="sg-ft"><span class="dm">Demo names. Concept artwork.</span><button class="rpl" onclick="replay()">↻ Replay</button></div></div></div></header>
+</div><div class="sg-ft"><span class="dm">Interactive pickup flow</span><button class="rpl" onclick="replay()">↻ Replay</button></div></div></div></header>
 
 <section id="how"><div class="sh rv"><span class="lb">How it works</span><h2>Three steps.<br>One clear flow.</h2></div>
-<div class="hw"><div class="sl" id="sl"></div><div><div class="pn rv" id="pn"></div><p class="cap">Concept illustrations only. They do not show identity verification or confirm a handover.</p></div></div></section>
+<div class="hw"><div class="sl" id="sl"></div><div><div class="pn rv" id="pn"></div></div></div></section>
 
 <section id="details"><div class="sh rv"><span class="lb">What to know</span><h2>Organized around<br>your family.</h2><p>Select a card for the details.</p></div><div class="bt" id="bt"></div></section>
 
 <section id="price"><div class="sh rv"><span class="lb">Trial &amp; price</span><h2>Plans for families<br>and schools.</h2></div>
-<div class="pr rv"><div class="pk f"><span class="tr">30-day family trial from signup</span><h3>Family plan</h3><div class="big"><span id="pn2">0</span><small>EGP / month</small></div><ul><li>Pickup passes</li><li>Time-limited guest passes</li><li>Family permissions</li></ul><button class="btn" disabled>Sign-up unavailable in this demo</button></div>
+<div class="pr rv"><div class="pk f"><span class="tr">30-day family trial from signup</span><h3>Family plan</h3><div class="big"><span id="pn2">0</span><small>EGP / month</small></div><ul><li>Pickup passes</li><li>Time-limited guest passes</li><li>Family permissions</li></ul><button class="btn" type="button" onclick="showToast('Start your 30-day free trial in the Wssalny app')">Start 30-day free trial</button></div>
 <div class="pk"><span class="lb">For schools</span><h3>School partnership</h3><p>Explore how Wssalny authentication could fit your school’s pickup process. School pricing has not been set.</p><ul><li>School-led release process</li><li>Participation by agreement</li><li>No public school price listed</li></ul><a class="btn o" href="become-a-partner-school.html">Become a partner</a><p style="margin-top:10px">Explore partnership details and book a sales call.</p></div></div>
-<p class="cap rv" style="max-width:760px;margin-top:20px">After the 30-day trial, access stays locked until the family subscribes at EGP 199 per month. This static concept has no signup or payment.</p></section>
+<p class="cap rv" style="max-width:760px;margin-top:20px">After the 30-day trial, access locks until the family subscribes at EGP 199 per month.</p></section>
 
 <section id="faq"><div class="sh rv"><span class="lb">Answers</span><h2>Important details.</h2></div><div class="fq rv" id="fq"></div></section>
 
 <section class="ct"><h2 class="rv">Pickup plans change.<br>Make them <span class="gt">clear.</span></h2><div class="row rv"><a class="btn" href="#price">See trial &amp; price</a><a class="btn o" href="#how">Review the pickup flow</a></div></section>
-<footer><div>© Wssalny · Product concept for Egypt<br>Static demo · English only · Arabic and English planned</div><div><a href="#how">How it works</a><a href="become-a-partner-school.html">Become a partner</a><a href="#price">Trial &amp; price</a></div></footer>
+<footer><div>© Wssalny</div><div><a href="#how">How it works</a><a href="become-a-partner-school.html">Become a partner</a><a href="#price">Trial &amp; price</a></div></footer>
 <div id="ov"><button class="cl" aria-label="Close" onclick="closeO()"></button><div id="oc"></div></div><div id="toast"></div>
-<script src="assets/wssalny-images.js"></script>
+<script src="assets/wssalny-images.js" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const IMG=window.WSSALNY_IMG;$$("[data-i]").forEach(e=>e.src=IMG[e.dataset.i]);
+/* splash screen: starts immediately at first paint, opens only at cycle boundary once all images loaded */
+const splash=$("#splash"),CYCLE_MS=matchMedia("(prefers-reduced-motion:reduce)").matches?400:1850;
+let splashCycles=0,imagesReady=false;
+function openSplash(){splash.dataset.cycles=String(splashCycles);splash.classList.add("done");document.body.classList.remove("splashing");document.body.classList.add("ready")}
+function runSplashCycle(){splash.classList.remove("sp-run","sp-fade");void splash.offsetWidth;splash.classList.add("sp-run");setTimeout(()=>{splashCycles++;if(imagesReady){openSplash()}else{splash.classList.add("sp-fade");setTimeout(runSplashCycle,220)}},CYCLE_MS)}
+runSplashCycle();
+
+function waitAllImages(){const imgs=$$("img");return Promise.all(imgs.map(im=>im.complete&&im.naturalWidth>0?(im.decode?im.decode().catch(()=>{}):Promise.resolve()):new Promise(res=>{const ok=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(res);im.addEventListener("load",ok,{once:true});im.addEventListener("error",res,{once:true})})))}
+function showToast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove("show"),2600)}
 /* QR */
 function qr(seed){let s=seed*7919+3,r=()=>(s=(s*9301+49297)%233280)/233280,o="",N=21,k=0;const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" rx="1.4" fill="#0b0f0d" style="--k:${k++}"/><rect x="${x+1}" y="${y+1}" width="5" height="5" rx="1" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".6" fill="#0b0f0d" style="--k:${k++}"/>`;
 for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(r()>.5)o+=`<rect x="${x}" y="${y}" width="1" height="1" rx=".25" fill="#0b0f0d" style="--k:${k++%90}"/>`}
@@ -233,22 +291,32 @@ let qs=1;$("#qr").innerHTML=qr(qs);$(".rg .f").addEventListener("animationiterat
 const stg=$("#stg");let st=0,tm;const T=[1700,1500,1700,3600];
 function tick(){stg.dataset.s=st;tm=setTimeout(()=>{st=(st+1)%4;tick()},T[st])}function replay(){clearTimeout(tm);st=0;tick()}tick();
 const sg=$(".sg");sg.addEventListener("pointermove",e=>{const r=sg.getBoundingClientRect();stg.style.setProperty("--px",((e.clientX-r.left)/r.width-.5)*2);stg.style.setProperty("--py",((e.clientY-r.top)/r.height-.5)*2)});sg.addEventListener("pointerleave",()=>{stg.style.setProperty("--px",0);stg.style.setProperty("--py",0)});
-/* steps */
+/* steps + bento + overlay + faq initialized once deferred image dictionary is ready */
 const ST=[["Open a pass","The adult opens a pickup pass","An authorized pickup person displays their changing QR in the app.",["driver"]],["Student scans","The student scans the QR","The student app scans the code and shows whether the pickup is approved, with the adult’s name.",["phones"]],["Parent is updated","The primary parent is updated","On approval, the primary parent receives a notification and the app records the event.",["mom"]]];
-$("#sl").innerHTML=ST.map((s,i)=>`<button class="si" onclick="stp(${i},1)"><span class="n">0${i+1} · ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></button>`).join("");
-$("#pn").innerHTML=ST.map((s,i)=>`<div class="scn ${i==1?"w":""}">${s[3].map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`).join("");
-let sx=0,stT;function stp(i,u){sx=i;$$(".si").forEach((e,j)=>{e.classList.remove("on");if(j==i){void e.offsetWidth;e.classList.add("on")}});$$(".scn").forEach((e,j)=>e.classList.toggle("on",j==i));clearInterval(stT);stT=setInterval(()=>stp((sx+1)%3),6000)}stp(0);
-const pn=$("#pn");pn.addEventListener("pointermove",e=>{const r=pn.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pn.style.transform=`perspective(1000px) rotateY(${x*5}deg) rotateX(${-y*5}deg)`});pn.addEventListener("pointerleave",()=>pn.style.transform="");
-/* bento + overlay */
 const DT=[["Guest passes","Share a time-limited pass by WhatsApp. Guests see only their own pass and result in a browser.",["One-time or time-bound permissions, such as a day, a week or a month","Guests don’t need to install the full app","Edit or revoke a permission from the family app"],"The guest identity-check method and protection against forwarded links are not yet defined.","driver"],["Family admins","Parents manage pickup people and passes. An added second parent has the same admin rights.",["Add, edit or revoke a pickup person’s permission","Regular arrangements and temporary guests","Authorized pickup people can view history"],"Admin status in the app is not legal custody verification.","mom"],["School participation","Only partner schools agree to recognize app authorization. Other schools may decline it.",["Anyone can download and use the app","Partner schools fit it into their existing pickup process","The school keeps control of physical release"],"Check school participation before relying on it.","gate",1],["Scan & update","The student app scans the adult’s changing QR. The primary parent is notified when authorization succeeds.",["The notification shows the pickup person’s name and the event time","Event-level only: no tracking after the adult leaves","Pickup history is retained indefinitely"],"Approval is an app result. It isn’t proof of physical identity, handover or school exit.","phone",1]];
-$("#bt").innerHTML=DT.map((d,i)=>`<button class="bc rv ${d[5]?"s":""}" onclick="openO(${i},this)"><div><span class="n">0${i+1}</span><h3>${d[0]}</h3><p>${d[1].split(". ")[0].replace(/\.$/,"")}.</p></div><img src="${IMG[d[4]]}" alt=""><span class="go">→</span></button>`).join("");
+const FQ=[["What does it cost?","The 30-day family trial starts at signup. After the trial, a subscription costs EGP 199 per month and access is locked until paid."],["Will every school accept Wssalny?","No. Families can use Wssalny at any school, but only a partner school agrees to recognize its authentication. Schools control their own release process."],["Does approval verify identity or collection?","No. It confirms QR authorization in the app, not physical identity, handover or school exit. An event is recorded and the primary parent is notified when authorization succeeds."],["Does a guest need the full app?","No. A guest can open only their own time-limited pass and result in a browser. The guest identity-check method is not yet defined."],["What if the student has no phone or internet?","The student app is required for the described scan flow. A no-device or offline fallback has not been defined."],["Can both parents manage pickup people?","Yes. An added second parent has the same family-admin permissions as the primary parent. Family admin status does not verify legal custody."],["What pickup data is recorded?","Events are retained indefinitely, with no ongoing location tracking. Only the primary parent gets a notification with the pickup person’s name and event time. Authorized pickup people may view history; a temporary guest sees only their own pass and result."],["What if a student changes schools?","Account access remains active after a student leaves or transfers. This does not mean a new school partners with Wssalny or accepts its authentication."]];
+$("#fq").innerHTML=FQ.map(f=>`<div class="fi"><button class="fb" onclick="this.parentNode.classList.toggle('on');$$('.fi').forEach(x=>x!=this.parentNode&&x.classList.remove('on'))">${f[0]}<i></i></button><div class="fa"><div><p>${f[1]}</p></div></div></div>`).join("");
+
+let IMG={};
+let sx=0,stT;function stp(i,u){sx=i;$$(".si").forEach((e,j)=>{e.classList.remove("on");if(j==i){void e.offsetWidth;e.classList.add("on")}});$$(".scn").forEach((e,j)=>e.classList.toggle("on",j==i));clearInterval(stT);stT=setInterval(()=>stp((sx+1)%3),6000)}
+const pn=$("#pn");pn.addEventListener("pointermove",e=>{const r=pn.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pn.style.transform=`perspective(1000px) rotateY(${x*5}deg) rotateX(${-y*5}deg)`});pn.addEventListener("pointerleave",()=>pn.style.transform="");
 const ov=$("#ov");let from;
 function openO(i,el){from=el.getBoundingClientRect();const d=DT[i],s=n=>`style="--d:${n}"`;$("#oc").innerHTML=`<div class="og"><div><span class="lb" ${s(0)}>0${i+1} · What to know</span><h2 ${s(1)}>${d[0]}</h2><p class="lead" ${s(2)}>${d[1]}</p><ul ${s(3)}>${d[2].map(x=>`<li>${x}</li>`).join("")}</ul><p class="dn" ${s(4)}>${d[3]}</p></div><div class="vis" ${s(2)}><img src="${IMG[d[4]]}" alt=""></div></div>`;$("#oc").scrollTop=0;Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});ov.classList.add("show");ov.offsetWidth;ov.classList.add("full");Object.assign(ov.style,{top:"0px",left:"0px",width:"100%",height:"100%"});document.body.style.overflow="hidden"}
 function closeO(){if(!ov.classList.contains("full"))return;ov.classList.remove("full");document.body.style.overflow="";Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});setTimeout(()=>ov.classList.remove("show"),900)}
 addEventListener("keydown",e=>e.key=="Escape"&&closeO());
-/* faq */
-const FQ=[["What does it cost?","The 30-day family trial starts at signup. After the trial, a subscription costs EGP 199 per month and access is locked until paid."],["Will every school accept Wssalny?","No. Families can use Wssalny at any school, but only a partner school agrees to recognize its authentication. Schools control their own release process."],["Does approval verify identity or collection?","No. It confirms QR authorization in the app, not physical identity, handover or school exit. An event is recorded and the primary parent is notified when authorization succeeds."],["Does a guest need the full app?","No. A guest can open only their own time-limited pass and result in a browser. The guest identity-check method is not yet defined."],["What if the student has no phone or internet?","The student app is required for the described scan flow. A no-device or offline fallback has not been defined."],["Can both parents manage pickup people?","Yes. An added second parent has the same family-admin permissions as the primary parent. Family admin status does not verify legal custody."],["What pickup data is recorded?","Events are retained indefinitely, with no ongoing location tracking. Only the primary parent gets a notification with the pickup person’s name and event time. Authorized pickup people may view history; a temporary guest sees only their own pass and result."],["What if a student changes schools?","The current concept leaves account access active after a student leaves or transfers. This does not mean a new school partners with Wssalny or accepts its authentication."]];
-$("#fq").innerHTML=FQ.map(f=>`<div class="fi"><button class="fb" onclick="this.parentNode.classList.toggle('on');$$('.fi').forEach(x=>x!=this.parentNode&&x.classList.remove('on'))">${f[0]}<i></i></button><div class="fa"><div><p>${f[1]}</p></div></div></div>`).join("");
+
+function initAssets(){
+  IMG=window.WSSALNY_IMG||{};
+  $$("[data-i]").forEach(e=>{if(IMG[e.dataset.i])e.src=IMG[e.dataset.i]});
+  $("#sl").innerHTML=ST.map((s,i)=>`<button class="si" onclick="stp(${i},1)"><span class="n">0${i+1} · ${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></button>`).join("");
+  $("#pn").innerHTML=ST.map((s,i)=>`<div class="scn ${i==1?"w":""}">${s[3].map(k=>`<img src="${IMG[k]}" alt="">`).join("")}</div>`).join("");
+  stp(0);
+  $("#bt").innerHTML=DT.map((d,i)=>`<button class="bc rv ${d[5]?"s":""}" onclick="openO(${i},this)"><div><span class="n">0${i+1}</span><h3>${d[0]}</h3><p>${d[1].split(". ")[0].replace(/\.$/,"")}.</p></div><img src="${IMG[d[4]]}" alt=""><span class="go">→</span></button>`).join("");
+  $$("#bt .rv").forEach(e=>io.observe(e));
+  waitAllImages().then(()=>{imagesReady=true});
+}
+if(window.WSSALNY_IMG){initAssets()}else{addEventListener("DOMContentLoaded",initAssets,{once:true})}
+
 /* nav, reveal, counter */
 const nav=$("#nav");function sc(){nav.classList.toggle("show",scrollY>innerHeight*.6)}addEventListener("scroll",sc,{passive:true});sc();
 let cnt=0;const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add("in");if(e.target.querySelector("#pn2")&&!cnt){cnt=1;const t0=performance.now();(function f(n){const p=Math.min((n-t0)/1400,1);$("#pn2").textContent=Math.round(199*(1-Math.pow(1-p,3)));p<1&&requestAnimationFrame(f)})(t0)}io.unobserve(e.target)}),{threshold:.12});$$(".rv").forEach(e=>io.observe(e));
