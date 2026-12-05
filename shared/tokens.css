@@ -1,0 +1,63 @@
+/* Wssalny Single Source of Truth Design Tokens
+ * Shared across the Wssalny offline PWA (/app/), marketing site extensions (/site/ar/),
+ * and shared UI components. Never duplicate raw brand hex codes or radii in component CSS.
+ */
+:root {
+  /* Light surface palette (matches site/index.html baseline) */
+  --ws-surface-bg: #fbfcfb;
+  --ws-surface-1: #f2f5f3;
+  --ws-surface-2: #e6ebe8;
+  --ws-surface-3: #cdd5d0;
+  --ws-line: #e5eae7;
+
+  /* Dark emerald / night surface palette */
+  --ws-dark-bg: #0A0F0D;
+  --ws-dark-1: #101A15;
+  --ws-dark-2: #172720;
+  --ws-dark-line: #233B30;
+
+  /* Ink & contrast text */
+  --ws-ink: #0b0f0d;
+  --ws-ink-2: #56615b;
+  --ws-ink-3: #97a39c;
+  --ws-ink-on-dark: #f4f9f6;
+  --ws-ink-muted-dark: #9cb3a6;
+
+  /* Brand & semantic status */
+  --ws-acc: #00D678;
+  --ws-acc-dark: #00A85C;
+  --ws-tint: #e6fbf0;
+  --ws-danger: #e11d48;
+  --ws-danger-bg: #fff1f2;
+  --ws-warn: #d97706;
+  --ws-warn-bg: #fef3c7;
+
+  /* Typography */
+  --ws-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Cairo", sans-serif;
+  --ws-font-ar-display: "Rakkas", "Lalezar", "Cairo", system-ui, sans-serif;
+  --ws-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Spacing & radii */
+  --ws-space-1: 0.25rem;
+  --ws-space-2: 0.5rem;
+  --ws-space-3: 0.75rem;
+  --ws-space-4: 1rem;
+  --ws-space-5: 1.5rem;
+  --ws-space-6: 2rem;
+  --ws-pad-page: clamp(16px, 4vw, 56px);
+
+  --ws-radius-sm: 8px;
+  --ws-radius-md: 14px;
+  --ws-radius-lg: 20px;
+  --ws-radius-pill: 999px;
+
+  /* Motion & layers */
+  --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ws-dur-fast: 160ms;
+  --ws-dur-base: 280ms;
+  --ws-z-base: 1;
+  --ws-z-nav: 50;
+  --ws-z-modal: 120;
+  --ws-z-gate: 180;
+  --ws-z-splash: 200;
+}

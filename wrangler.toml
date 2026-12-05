@@ -1,0 +1,30 @@
+# Wssalny Cloudflare Worker + D1 + Static Assets Configuration Template
+# Secrets must NEVER be placed here; in the Deploy Phase run:
+#   npx wrangler secret put SESSION_HMAC_SECRET
+#   npx wrangler secret put LICENSE_SIGNING_PRIV
+#   npx wrangler secret put VAPID_PRIV
+#   npx wrangler secret put EASYKASH_API_KEY
+#   npx wrangler secret put EASYKASH_HMAC_SECRET
+#   npx wrangler secret put TURNSTILE_SECRET
+
+name = "wssalny-api"
+main = "worker/src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+WEBAUTHN_RP_ID = "wssalny.example.com"
+WEBAUTHN_RP_NAME = "Wssalny"
+ALLOWED_ORIGINS = "https://wssalny.example.com"
+LICENSE_SIGNING_KID = "wssalny-lic-v1"
+LICENSE_SIGNING_PUB = "REPLACE_WITH_PUBLIC_SPKI_B64U"
+VAPID_SUBJECT = "mailto:support@wssalny.example.com"
+VAPID_PUB = "REPLACE_WITH_VAPID_PUBLIC_B64U"
+TURNSTILE_SITE_KEY = "REPLACE_WITH_SITE_KEY"
+EASYKASH_API_BASE = "https://back.easykash.net"
+EASYKASH_PRODUCT_CODE = "REPLACE_WITH_PRODUCT_CODE"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wssalny-dev"
+database_id = "REPLACE_WITH_D1_DATABASE_ID_IN_DEPLOY_PHASE"
+migrations_dir = "worker/migrations"

@@ -1,0 +1,24 @@
+{
+  "name": "wssalny",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wssalny offline-first school pickup authorization PWA, Cloudflare Worker edge, and bilingual landing site",
+  "scripts": {
+    "build:app": "node scripts/build-app.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify:plan": "node scripts/verify_plan.mjs",
+    "verify": "bash scripts/verify.sh"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.2",
+    "qrcode": "^1.5.4",
+    "zxing-wasm": "^2.2.4"
+  },
+  "devDependencies": {
+    "@fontsource/cairo": "^5.3.0",
+    "@fontsource/lalezar": "^5.3.0",
+    "@fontsource/rakkas": "^5.3.0",
+    "esbuild": "^0.28.2"
+  }
+}

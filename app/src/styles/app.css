@@ -1,0 +1,134 @@
+/* Wssalny PWA App Shell Styles (consumes shared/tokens.css as single source of truth) */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html, body {
+  min-height: 100%;
+  font-family: var(--ws-font-sans);
+  background: var(--ws-dark-bg);
+  color: var(--ws-ink-on-dark);
+  -webkit-font-smoothing: antialiased;
+}
+body.splashing { overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+
+.ws-topbar {
+  position: sticky; top: 0; z-index: var(--ws-z-nav);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ws-space-2);
+  padding: var(--ws-space-3) var(--ws-space-4);
+  background: rgba(10, 15, 13, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ws-dark-line);
+}
+.ws-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+.ws-mark {
+  width: 24px; height: 24px; border-radius: 7px; background: var(--ws-acc);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.ws-mark::after {
+  content: ""; width: 9px; height: 5px;
+  border-left: 2.5px solid var(--ws-ink); border-bottom: 2.5px solid var(--ws-ink);
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.ws-pill {
+  padding: 5px 10px; border-radius: var(--ws-radius-pill);
+  font-size: 0.78rem; font-weight: 600;
+  background: var(--ws-dark-2); border: 1px solid var(--ws-dark-line);
+}
+.ws-pill.is-online { color: var(--ws-acc); }
+.ws-pill.is-offline { color: #fbbf24; }
+
+.ws-shell {
+  max-width: 680px; margin-inline: auto;
+  padding-inline: var(--ws-space-4); padding-block: var(--ws-space-4);
+  display: flex; flex-direction: column; gap: var(--ws-space-4);
+}
+.ws-tabs {
+  display: flex; gap: var(--ws-space-2); overflow-x: auto; padding-bottom: 4px;
+}
+.ws-tab {
+  padding: 8px 14px; border-radius: var(--ws-radius-pill);
+  background: var(--ws-dark-1); border: 1px solid var(--ws-dark-line);
+  font-size: 0.88rem; font-weight: 600; white-space: nowrap;
+}
+.ws-tab.is-active { background: var(--ws-acc); color: var(--ws-ink); border-color: var(--ws-acc); }
+
+.ws-card {
+  background: var(--ws-dark-1); border: 1px solid var(--ws-dark-line);
+  border-radius: var(--ws-radius-lg); padding: var(--ws-space-4);
+  display: flex; flex-direction: column; gap: var(--ws-space-3);
+}
+.ws-card h2 { font-size: 1.15rem; font-weight: 700; }
+.ws-muted { color: var(--ws-ink-muted-dark); font-size: 0.9rem; line-height: 1.5; }
+.ws-row { display: flex; flex-wrap: wrap; gap: var(--ws-space-2); align-items: center; }
+
+.ws-input, .ws-select, .ws-textarea {
+  width: 100%; padding: 11px 13px;
+  border-radius: var(--ws-radius-md);
+  background: var(--ws-dark-bg); border: 1px solid var(--ws-dark-line);
+  color: var(--ws-ink-on-dark);
+}
+.ws-input:focus, .ws-textarea:focus { outline: 2px solid var(--ws-acc); border-color: transparent; }
+
+.ws-btn {
+  padding: 11px 16px; border-radius: var(--ws-radius-md);
+  font-weight: 700; font-size: 0.92rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--ws-acc); color: var(--ws-ink);
+  transition: transform var(--ws-dur-fast) var(--ws-ease), opacity var(--ws-dur-fast);
+}
+.ws-btn:active { transform: scale(0.98); }
+.ws-btn-sec { background: var(--ws-dark-2); color: var(--ws-ink-on-dark); border: 1px solid var(--ws-dark-line); }
+.ws-btn-danger { background: var(--ws-danger); color: #fff; }
+.ws-btn-dark { background: var(--ws-ink); color: #fff; }
+.ws-btn-outline-dark { background: transparent; color: var(--ws-ink); border: 2px solid var(--ws-ink); }
+
+.ws-qr-stage {
+  background: #fff; border-radius: var(--ws-radius-lg); padding: 14px;
+  display: grid; place-items: center; margin-inline: auto; max-width: 290px;
+}
+.ws-qr-stage svg { width: 100%; height: auto; display: block; }
+.ws-ring-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ws-ring { width: 34px; height: 34px; transform: rotate(-90deg); }
+.ws-ring circle { fill: none; stroke-width: 3.5; }
+.ws-ring .bg { stroke: var(--ws-dark-line); }
+.ws-ring .fg { stroke: var(--ws-acc); transition: stroke-dashoffset 0.4s linear; }
+
+.ws-video-box {
+  position: relative; width: 100%; aspect-ratio: 4/3; border-radius: var(--ws-radius-lg);
+  overflow: hidden; background: #000; border: 2px solid var(--ws-dark-line);
+}
+.ws-video-box video { width: 100%; height: 100%; object-fit: cover; }
+
+.ws-list { display: flex; flex-direction: column; gap: var(--ws-space-2); }
+.ws-list-item {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--ws-space-2);
+  padding: var(--ws-space-3); border-radius: var(--ws-radius-md);
+  background: var(--ws-dark-bg); border: 1px solid var(--ws-dark-line);
+}
+.ws-mono { font-family: var(--ws-font-mono); font-size: 0.82rem; word-break: break-all; }
+
+.ws-gate-ov {
+  position: fixed; inset: 0; z-index: var(--ws-z-gate);
+  display: grid; place-items: center; padding: var(--ws-space-5);
+  text-align: center;
+}
+.ws-gate-ov.is-approved { background: var(--ws-acc); color: var(--ws-ink); }
+.ws-gate-ov.is-denied { background: var(--ws-danger); color: #fff; }
+.ws-gate-card { max-width: 460px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--ws-space-3); }
+.ws-gate-icon {
+  width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 42px; font-weight: 900;
+  background: rgba(11, 15, 13, 0.14);
+}
+.ws-gate-badge { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.ws-gate-adult { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+.ws-gate-meta { font-size: 1.05rem; font-weight: 600; opacity: 0.9; }
+.ws-gate-disc { font-size: 0.82rem; opacity: 0.82; max-width: 340px; }
+.ws-gate-actions { display: flex; flex-direction: column; gap: var(--ws-space-2); width: 100%; margin-top: var(--ws-space-2); }
+
+.ws-toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 190; padding: 10px 16px; border-radius: var(--ws-radius-md);
+  background: var(--ws-ink); color: #fff; border: 1px solid var(--ws-acc);
+  font-size: 0.88rem; max-width: min(92vw, 440px);
+}

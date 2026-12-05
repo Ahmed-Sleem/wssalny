@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>وصلني · انضم كمدرسة شريكة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0f0d">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+@font-face{font-family:'Rakkas';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/rakkas-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FE70-FEFC}
+@font-face{font-family:'Rakkas';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/rakkas-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/lalezar-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FE70-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/cairo-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FE70-FEFC}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:700;font-display:swap;src:url('../assets/fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FE70-FEFC}
+
+:root{--bg:#faf6ef;--card:#fffdf8;--ink:#111917;--ink2:#4a5752;--acc:#00d678;--accd:#009954;--brass:#b88836;--g2:rgba(17,25,23,.14);--pad:clamp(18px,5vw,76px);--font-display:'Rakkas',serif;--font-stamp:'Lalezar',sans-serif;--font-body:'Cairo',sans-serif}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);overflow-x:clip}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;background:var(--ink);color:#faf6ef;font-weight:700;font-size:14.5px;border:2px solid var(--ink);transition:.2s;white-space:nowrap}
+.btn:hover{background:var(--accd);border-color:var(--accd)}
+.btn.o{background:transparent;color:var(--ink)}
+.btn.o:hover{background:var(--ink);color:#faf6ef}
+.lg{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:21px}
+.lg i{width:26px;height:26px;border-radius:7px;background:var(--acc);border:2px solid var(--ink);display:grid;place-items:center}
+.lg i::before{content:"";width:11px;height:6px;border-left:2.4px solid var(--ink);border-bottom:2.4px solid var(--ink);transform:rotate(-45deg) translate(1px,-1px)}
+.lb{display:inline-block;font-family:var(--font-stamp);font-size:13px;color:var(--accd);border-bottom:2px solid var(--brass);padding-bottom:2px;margin-bottom:8px}
+
+#nav{position:fixed;z-index:60;top:10px;left:50%;width:min(740px,calc(100% - 20px));height:50px;transform:translate(-50%,-170%);transition:transform .45s;border-radius:12px;background:rgba(250,246,239,.94);border:2px solid var(--ink);display:flex;align-items:center;gap:8px;padding:0 14px 0 8px}
+#nav.show{transform:translate(-50%,0)}#nav .lg{margin-left:auto}#nav .lk{font-size:13px;font-weight:700;padding:6px 10px}
+@media(max-width:700px){#nav .lk{display:none}}
+
+.hero{min-height:100svh;height:100svh;max-height:100svh;padding:16px var(--pad) 20px;max-width:1380px;margin:auto;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ht{display:flex;align-items:center;gap:16px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.ht nav{display:flex;gap:16px;margin:0 auto;font-size:14px;font-weight:700;color:var(--ink2)}
+.hb{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+h1{font-family:var(--font-display);font-size:clamp(28px,min(5.8vw,6.8svh),64px);line-height:1.06;margin:8px 0;font-weight:400}
+.sub{font-size:clamp(13.5px,1.9svh,17px);color:var(--ink2);line-height:1.5;max-width:520px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.box{background:#0a0f0d;color:#faf6ef;border:2px solid var(--ink);border-radius:16px;padding:clamp(14px,2.5svh,24px);box-shadow:6px 6px 0 var(--acc)}
+.box ul{list-style:none;padding:0;display:grid;gap:8px;font-size:clamp(12.5px,1.7svh,15px);margin-top:10px}
+
+section{padding:clamp(48px,6.5svh,76px) var(--pad) 24px;max-width:1380px;max-height:100svh;margin:auto;overflow:hidden}
+h2{font-family:var(--font-display);font-size:clamp(24px,min(4.6vw,5svh),48px);font-weight:400;line-height:1.1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:clamp(14px,2.2svh,22px)}
+.card ul{list-style:none;padding:0;display:grid;gap:6px;margin-top:10px;font-size:clamp(12px,1.6svh,14.5px)}
+.fq{margin-top:14px;display:grid;gap:8px}
+.fi{background:var(--card);border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.fb{width:100%;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14.5px;text-align:right}
+.fa{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}.fi.on .fa{grid-template-rows:1fr}.fa>div{overflow:hidden}.fa p{padding:0 16px 12px;font-size:13.5px;color:var(--ink2)}
+footer{max-width:1380px;margin:auto;padding:18px var(--pad) 26px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13.5px;font-weight:700}
+footer .links{display:flex;gap:16px;flex-wrap:wrap}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;background:rgba(10,15,13,.66)}
+.modal.open{display:grid}
+.modal-card{width:min(480px,100%);background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:24px;position:relative;max-height:92svh;overflow-y:auto}
+.modal-x{position:absolute;top:14px;left:14px;width:32px;height:32px;border-radius:8px;border:1.5px solid var(--ink);font-weight:700}
+.fld{display:grid;gap:4px;margin-top:10px}.fld label{font-size:13px;font-weight:700}
+.fld input{padding:10px 12px;border-radius:9px;border:1.5px solid var(--g2);background:#fff}
+.err{display:none;margin-top:10px;padding:10px;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:13px;font-weight:700}.err.show{display:block}
+.ok{display:none}.ok.show{display:block}
+.ok-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--g2);font-size:13.5px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#faf6ef;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;transition:.25s;z-index:160}#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:860px){.ht nav{display:none}.hb,.grid2{grid-template-columns:1fr;gap:12px}}
+@media(max-width:520px){h1{font-size:clamp(24px,7vw,32px)}.sub{font-size:12.5px}.btn{height:38px;padding:0 14px;font-size:13px}}
+@media(max-height:520px) and (min-width:560px){.ht nav{display:none}.hb{grid-template-columns:1.1fr .9fr;gap:12px}.box ul{font-size:11.5px;gap:4px}}
+</style></head>
+<body>
+<nav id="nav"><a class="lg" href="index.html"><i></i>وصلني</a><a class="lk" href="#overview">نظرة عامة</a><a class="lk" href="#scope">المسؤوليات</a><a class="lk" href="../become-a-partner-school.html" lang="en">EN</a><button class="btn" type="button" onclick="openCallModal()">اطلب مكالمة</button></nav>
+
+<header class="hero" id="top">
+  <div class="ht">
+    <a class="lg" href="index.html"><i></i>وصلني</a>
+    <nav><a href="index.html">الرئيسية</a><a href="#overview">نظرة عامة</a><a href="#scope">المسؤوليات</a><a href="../become-a-partner-school.html" lang="en">EN</a></nav>
+    <button class="btn" type="button" onclick="openCallModal()">اطلب مكالمة مبيعات</button>
+  </div>
+  <div class="hb">
+    <div>
+      <span class="lb">شراكة المدارس</span>
+      <h1>تنظيم خروج الطلاب باتفاق واضح مع مدرستك.</h1>
+      <p class="sub">المدرسة تحتفظ بسياسة التحقق وإجراءات الخروج بالكامل. وصلني يوفر طبقة توثيق رقمية للعائلة دون أي حسابات مدرسية أو لوحات معقدة.</p>
+      <div class="row">
+        <button class="btn" type="button" onclick="openCallModal()">اطلب مكالمة تعريفية</button>
+        <a class="btn o" href="index.html">العودة للصفحة الرئيسية</a>
+      </div>
+    </div>
+    <div class="box">
+      <span style="font-family:var(--font-stamp);color:var(--acc);font-size:16px">نموذج تشغيل خفيف</span>
+      <ul>
+        <li>✓ التحقق يتم بين جهاز المستلِم وهاتف الطالب بدون إنترنت</li>
+        <li>✓ لا توجد بوابات دخول مدرسية أو أنظمة كاميرات إضافية</li>
+        <li>✓ أسعار المدارس تُحدّد بالاتفاق المباشر مع إدارة المدرسة</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section id="overview">
+  <span class="lb">نظرة عامة</span>
+  <h2>ما تقدمه المدرسة وما يقدمه وصلني.</h2>
+  <div class="grid2" id="scope">
+    <div class="card"><h3>مسؤولية المدرسة</h3><ul><li>• سياسة التحقق من الهوية الشخصية</li><li>• قرار التسليم الفعلي عند البوابة</li><li>• حالات الحضانة والطلبات التنظيمية</li></ul></div>
+    <div class="card"><h3>دور وصلني</h3><ul><li>• تصاريح رقمية موقّعة بمفتاح ولي الأمر</li><li>• رمز QR متغير كل ٣٠ ثانية + تصريح ضيف</li><li>• إشعار فوري لولي الأمر بتوقيت القاهرة</li></ul></div>
+  </div>
+</section>
+
+<section id="faq">
+  <span class="lb">أسئلة الإدارات المدرسية</span>
+  <h2>تفاصيل الشراكة.</h2>
+  <div class="fq" id="fq"></div>
+</section>
+
+<footer>
+  <div>© Wssalny</div>
+  <div class="links">
+    <a href="index.html">الرئيسية</a>
+    <a href="../become-a-partner-school.html" lang="en">English</a>
+    <button type="button" onclick="openCallModal()">اطلب مكالمة مبيعات</button>
+  </div>
+</footer>
+
+<div class="modal" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+  <div class="modal-card">
+    <button class="modal-x" type="button" aria-label="إغلاق" onclick="closeCallModal()">✕</button>
+    <div id="callFormWrap">
+      <span class="lb">شراكة المدارس</span>
+      <h3 id="callTitle" style="font-family:var(--font-display);font-size:26px;font-weight:400">اطلب مكالمة مبيعات</h3>
+      <form id="callForm" novalidate>
+        <div class="fld"><label for="f-name">الاسم</label><input id="f-name" name="name" type="text" required placeholder="مثال: منى حسن"></div>
+        <div class="fld"><label for="f-school">اسم المدرسة</label><input id="f-school" name="school" type="text" required placeholder="مثال: مدرسة النيل الدولية"></div>
+        <div class="fld"><label for="f-place">الحي / المحافظة</label><input id="f-place" name="place" type="text" required placeholder="مثال: التجمع الخامس، القاهرة الجديدة"></div>
+        <div class="fld"><label for="f-phone">رقم الهاتف</label><input id="f-phone" name="phone" type="tel" required placeholder="01012345678" dir="ltr"></div>
+        <div class="err" id="callErr" role="alert"></div>
+        <div style="margin-top:14px"><button class="btn" type="submit" style="width:100%">إرسال طلب المكالمة</button></div>
+      </form>
+    </div>
+    <div class="ok" id="callSuccess">
+      <span class="lb">تم استلام الطلب</span>
+      <h3 style="font-family:var(--font-display);font-size:24px;font-weight:400">سيتواصل معك فريق الشراكات</h3>
+      <div id="okSummary" style="margin:12px 0"></div>
+      <button class="btn o" type="button" onclick="resetCallForm()" style="width:100%">إرسال طلب آخر</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const FQ=[
+  ["هل تحتاج المدرسة إلى تركيب أجهزة أو بوابات إلكترونية؟","لا. التحقق يتم على الهواتف الذكية عبر تطبيق الطالب بدون بنية تحتية إضافية."],
+  ["كيف يتم الاتفاق على الشراكة؟","تواصل معنا عبر نموذج طلب المكالمة لترتيب جلسة تعريفية وتحديد شروط التنفيذ المناسبة لمدرستك."],
+  ["هل تُلزم المدارس بالاعتماد على التطبيق وحده؟","لا. تحتفظ المدرسة دائماً بقرارها وسياساتها الخاصة في مطابقة الهوية والتسليم الفعلي."],
+  ["هل تتوفر تجربة للعائلات مباشرة؟","نعم، أي عائلة تبدأ بتجربة مجانية ٣٠ يوماً ثم ١٩٩ ج.م شهرياً."]
+];
+$("#fq").innerHTML=FQ.map(([q,a])=>`<div class="fi"><button class="fb" type="button" onclick="this.parentNode.classList.toggle('on')">${q}<span>+</span></button><div class="fa"><div><p>${a}</p></div></div></div>`).join("");
+const nav=$("#nav");addEventListener("scroll",()=>nav.classList.toggle("show",scrollY>innerHeight*.55),{passive:true});
+const modal=$("#callModal"),form=$("#callForm"),formWrap=$("#callFormWrap"),okBox=$("#callSuccess"),errEl=$("#callErr");
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+function showToast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove("show"),2600)}
+function openCallModal(){modal.classList.add("open");document.body.style.overflow="hidden";if(!okBox.classList.contains("show"))setTimeout(()=>$("#f-name").focus(),80)}
+function closeCallModal(){modal.classList.remove("open");document.body.style.overflow=""}
+function resetCallForm(){okBox.classList.remove("show");formWrap.style.display="";errEl.classList.remove("show");form.reset()}
+function renderSummary(d){
+  $("#okSummary").innerHTML=`<div class="ok-row"><span>الاسم</span><b>${esc(d.name)}</b></div><div class="ok-row"><span>المدرسة</span><b>${esc(d.school)}</b></div><div class="ok-row"><span>الموقع</span><b>${esc(d.place)}</b></div><div class="ok-row"><span>الهاتف</span><b dir="ltr">${esc(d.phone)}</b></div>${d.leadId?`<div class="ok-row"><span>رقم المرجع</span><b dir="ltr">${esc(d.leadId)}</b></div>`:""}`;
+  formWrap.style.display="none";okBox.classList.add("show");
+}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const data={name:$("#f-name").value.trim(),school:$("#f-school").value.trim(),place:$("#f-place").value.trim(),phone:$("#f-phone").value.trim()};
+  if(!data.name||!data.school||!data.place||!data.phone){errEl.textContent="يرجى إدخال الاسم واسم المدرسة والموقع ورقم الهاتف.";errEl.classList.add("show");return}
+  if(data.phone.replace(/\D/g,"").length<7){errEl.textContent="يرجى إدخال رقم هاتف صحيح (٧ أرقام على الأقل).";errEl.classList.add("show");return}
+  errEl.classList.remove("show");
+  const btn=form.querySelector("button[type='submit']");if(btn)btn.disabled=true;
+  try{
+    const apiBase=window.WSSALNY_API_BASE||"";
+    const res=await fetch(apiBase+"/v1/leads/partner-call",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const json=await res.json().catch(()=>({}));
+    if(!res.ok||!json.ok)throw new Error("submit_failed");
+    try{localStorage.removeItem("wssalny_partner_call_draft")}catch(_){}
+    renderSummary({...data,leadId:json.data?.leadId||""});
+    showToast("تم تسجيل طلب المكالمة");
+  }catch(_){
+    try{localStorage.setItem("wssalny_partner_call_draft",JSON.stringify({...data,savedAt:new Date().toISOString()}))}catch(__){}
+    errEl.textContent="تعذّر الإرسال حالياً. يرجى التأكد من الاتصال وإعادة المحاولة — تم حفظ المسودة محلياً.";
+    errEl.classList.add("show");
+  }finally{if(btn)btn.disabled=false}
+});
+modal.addEventListener("click",e=>{if(e.target===modal)closeCallModal()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeCallModal()});
+</script>
+</body></html>
