@@ -1,0 +1,18 @@
+{
+  "name": "Wssalny",
+  "short_name": "Wssalny",
+  "description": "Offline-first verified school pickup authorization for families",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#0A0F0D",
+  "theme_color": "#00D678",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

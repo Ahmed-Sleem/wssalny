@@ -23,6 +23,8 @@ const VIEWPORTS = [
 
 const indexUrl = "file://" + path.resolve("site/index.html");
 const partnerUrl = "file://" + path.resolve("site/become-a-partner-school.html");
+const arIndexUrl = "file://" + path.resolve("site/ar/index.html");
+const arPartnerUrl = "file://" + path.resolve("site/ar/become-a-partner-school.html");
 const browser = await chromium.launch({
   args: sparticuz.args,
   executablePath: "/tmp/chromium",
@@ -87,6 +89,8 @@ async function checkViewportLayout(pageUrl, pageLabel, longestFaqIndex) {
 try {
   await checkViewportLayout(indexUrl, "index", 6);
   await checkViewportLayout(partnerUrl, "partner", 3);
+  await checkViewportLayout(arIndexUrl, "ar-index", 2);
+  await checkViewportLayout(arPartnerUrl, "ar-partner", 2);
 
   // Interactive flow verification on desktop and mobile
   for (const vp of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
@@ -209,7 +213,10 @@ try {
     const errShown = await page.locator("#callErr").evaluate(e => e.classList.contains("show"));
     if (!errShown) failures.push(`${vp.width}x${vp.height}: empty sales call form did not show validation error`);
 
-    // Valid submit should show summary & save locally
+    // Valid submit should POST to /v1/leads/partner-call and show summary
+    await page.route("**/v1/leads/partner-call", route =>
+      route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, data: { leadId: "lead-test-1", submittedAt: 1780000000 } }) })
+    );
     await page.fill("#f-name", "Mona Hassan");
     await page.fill("#f-school", "Nile International School");
     await page.fill("#f-place", "New Cairo, Tagamoa");
@@ -219,13 +226,11 @@ try {
     const submitState = await page.evaluate(() => ({
       okShown: document.querySelector("#callSuccess").classList.contains("show"),
       summaryText: document.querySelector("#okSummary").textContent,
-      saved: localStorage.getItem("wssalny_partner_call_request"),
     }));
     if (!submitState.okShown) failures.push(`${vp.width}x${vp.height}: sales call confirmation did not appear`);
-    for (const val of ["Mona Hassan", "Nile International School", "New Cairo, Tagamoa", "+20 10 1234 5678"]) {
+    for (const val of ["Mona Hassan", "Nile International School", "New Cairo, Tagamoa", "+20 10 1234 5678", "lead-test-1"]) {
       if (!submitState.summaryText.includes(val)) failures.push(`${vp.width}x${vp.height}: confirmation missing '${val}'`);
     }
-    if (!submitState.saved) failures.push(`${vp.width}x${vp.height}: sales call request not stored in localStorage`);
 
     await page.keyboard.press("Escape");
     await page.waitForTimeout(200);

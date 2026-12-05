@@ -1,0 +1,17 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+
+# Secrets & local env overrides (never commit real credentials)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Ephemeral DBs & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+_working_docs/thinking/

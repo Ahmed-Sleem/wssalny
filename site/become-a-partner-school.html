@@ -284,7 +284,7 @@ footer{max-width:1380px;margin:clamp(24px,5svh,72px) auto 0;padding:clamp(16px,2
 
 <footer>
   <div>© Wssalny</div>
-  <div><a href="index.html">Home</a><a href="#overview">Overview</a><a href="#scope">Responsibilities</a><button type="button" onclick="openCallModal()">Book a sales call</button></div>
+  <div><a href="index.html">Home</a><a href="#overview">Overview</a><a href="#scope">Responsibilities</a><a href="ar/become-a-partner-school.html" lang="ar">عربي</a><button type="button" onclick="openCallModal()">Book a sales call</button></div>
 </footer>
 
 <div class="modal" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callTitle">
@@ -359,7 +359,7 @@ function closeCallModal(){modal.classList.remove("open");document.body.style.ove
 function resetCallForm(){okBox.classList.remove("show");formWrap.style.display="";errEl.classList.remove("show");form.reset();setTimeout(()=>$("#f-name").focus(),60)}
 function renderSummary(d){
   lastSubmission=d;
-  $("#okSummary").innerHTML=`<div class="ok-row"><span>Contact name</span><b>${esc(d.name)}</b></div><div class="ok-row"><span>School name</span><b>${esc(d.school)}</b></div><div class="ok-row"><span>School place</span><b>${esc(d.place)}</b></div><div class="ok-row"><span>Phone number</span><b>${esc(d.phone)}</b></div>`;
+  $("#okSummary").innerHTML=`<div class="ok-row"><span>Contact name</span><b>${esc(d.name)}</b></div><div class="ok-row"><span>School name</span><b>${esc(d.school)}</b></div><div class="ok-row"><span>School place</span><b>${esc(d.place)}</b></div><div class="ok-row"><span>Phone number</span><b>${esc(d.phone)}</b></div>${d.leadId?`<div class="ok-row"><span>Reference ID</span><b>${esc(d.leadId)}</b></div>`:""}`;
   formWrap.style.display="none";okBox.classList.add("show");
 }
 function copyCallDetails(){
@@ -368,15 +368,29 @@ function copyCallDetails(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>showToast("Request details copied")).catch(()=>showToast("Ready to share"))}
   else{showToast("Details displayed above")}
 }
-form.addEventListener("submit",e=>{
+form.addEventListener("submit",async e=>{
   e.preventDefault();
   const data={name:$("#f-name").value.trim(),school:$("#f-school").value.trim(),place:$("#f-place").value.trim(),phone:$("#f-phone").value.trim()};
   if(!data.name||!data.school||!data.place||!data.phone){errEl.textContent="Please enter your name, school name, school place, and phone number.";errEl.classList.add("show");return}
   if(data.phone.replace(/\D/g,"").length<7){errEl.textContent="Please enter a valid phone number (at least 7 digits).";errEl.classList.add("show");return}
   errEl.classList.remove("show");
-  try{localStorage.setItem("wssalny_partner_call_request",JSON.stringify({...data,submittedAt:new Date().toISOString()}))}catch(_){}
-  renderSummary(data);
-  showToast("Sales call request saved");
+  const submitBtn=form.querySelector("button[type='submit']");
+  if(submitBtn)submitBtn.disabled=true;
+  try{
+    const apiBase=window.WSSALNY_API_BASE||"";
+    const res=await fetch(apiBase+"/v1/leads/partner-call",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const json=await res.json().catch(()=>({}));
+    if(!res.ok||!json.ok)throw new Error(json?.error?.message||"Request could not be submitted");
+    try{localStorage.removeItem("wssalny_partner_call_draft")}catch(_){}
+    renderSummary({...data,leadId:json.data?.leadId||""});
+    showToast("Sales call request received");
+  }catch(_){
+    try{localStorage.setItem("wssalny_partner_call_draft",JSON.stringify({...data,savedAt:new Date().toISOString()}))}catch(__){}
+    errEl.textContent="Could not submit right now. Please check your connection and retry — your draft is kept in this browser.";
+    errEl.classList.add("show");
+  }finally{
+    if(submitBtn)submitBtn.disabled=false;
+  }
 });
 modal.addEventListener("click",e=>{if(e.target===modal)closeCallModal()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))closeCallModal()});

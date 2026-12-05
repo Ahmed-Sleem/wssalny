@@ -1,0 +1,71 @@
+/* Architectural Favicon Construction Splash Preloader (reused from LOGO_CONSTRUCTION_ANIMATION_PLAYBOOK.md) */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ws-z-splash);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #13211b 0%, var(--ws-dark-bg) 60%, #060a08 100%);
+  transition: opacity 0.6s var(--ws-ease), transform 0.65s var(--ws-ease), visibility 0.65s;
+}
+#splash.done {
+  opacity: 0;
+  transform: scale(1.03);
+  visibility: hidden;
+  pointer-events: none;
+}
+.sp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+#splash.sp-fade .sp-wrap {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.sp-svg { width: clamp(132px, 22vw, 176px); height: auto; overflow: visible; }
+.sp-ring-outer { fill: none; stroke: rgba(0, 214, 120, 0.35); stroke-width: 1.1; stroke-dasharray: 100; stroke-dashoffset: 100; transform-origin: 80px 80px; opacity: 0; }
+.sp-ring-inner { fill: none; stroke: rgba(244, 249, 246, 0.22); stroke-width: 0.95; stroke-dasharray: 3.5 3.5; transform-origin: 80px 80px; opacity: 0; }
+.sp-axis, .sp-diag { fill: none; stroke: rgba(244, 249, 246, 0.2); stroke-width: 0.85; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.sp-corner { fill: none; stroke: rgba(0, 214, 120, 0.42); stroke-width: 0.95; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.sp-ticks circle { fill: var(--ws-acc); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.sp-wire-base { fill: none; stroke: var(--ws-dark-line); stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.sp-wire-accent { fill: none; stroke: var(--ws-acc); stroke-width: 2.5; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.sp-fill { fill: var(--ws-acc); transform-origin: 80px 80px; transform: scale(0.3); opacity: 0; }
+.sp-sheen { opacity: 0; transform: translateX(-110px) rotate(24deg); transform-origin: 80px 80px; }
+.sp-chk-guide { fill: none; stroke: rgba(11, 15, 13, 0.28); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.sp-chk { fill: none; stroke: var(--ws-ink); stroke-width: 7.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.sp-pulse { fill: none; stroke: var(--ws-acc); stroke-width: 2.2; transform-origin: 80px 80px; opacity: 0; }
+.sp-word { font-size: clamp(19px, 2.8vw, 23px); font-weight: 800; letter-spacing: 0.06em; color: var(--ws-ink-on-dark); opacity: 0; transform: translateY(8px); }
+
+#splash.sp-run .sp-ring-outer { animation: spRingOut 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-ring-inner { animation: spRingIn 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-axis { animation: spAxis 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-diag { animation: spDiag 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-corner { animation: spCorner 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-ticks circle { animation: spTicks 1.85s ease forwards; }
+#splash.sp-run .sp-wire-base { animation: spWireBase 1.85s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+#splash.sp-run .sp-wire-accent { animation: spWireAcc 1.85s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+#splash.sp-run .sp-fill { animation: spFill 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-sheen { animation: spSheen 1.85s ease-in-out forwards; }
+#splash.sp-run .sp-chk-guide { animation: spChkGuide 1.85s var(--ws-ease) forwards; }
+#splash.sp-run .sp-chk { animation: spChk 1.85s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+#splash.sp-run .sp-pulse { animation: spPulse 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+#splash.sp-run .sp-word { animation: spWord 1.85s var(--ws-ease) forwards; }
+
+@keyframes spRingOut { 0% { stroke-dashoffset: 100; opacity: 0; transform: rotate(-80deg) scale(0.86); } 24% { stroke-dashoffset: 0; opacity: 1; transform: rotate(0deg) scale(1); } 64% { opacity: 1; transform: rotate(22deg) scale(1); } 84%, 100% { stroke-dashoffset: 0; opacity: 0; transform: rotate(40deg) scale(1.09); } }
+@keyframes spRingIn { 0% { opacity: 0; transform: rotate(60deg) scale(0.85); } 22% { opacity: 1; transform: rotate(0deg) scale(1); } 64% { opacity: 0.9; transform: rotate(-28deg) scale(1); } 82%, 100% { opacity: 0; transform: rotate(-45deg) scale(1.06); } }
+@keyframes spAxis { 0% { stroke-dashoffset: 100; opacity: 0; } 10% { opacity: 1; } 32% { stroke-dashoffset: 0; opacity: 1; } 62% { opacity: 0.8; } 80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes spDiag { 0%, 6% { stroke-dashoffset: 100; opacity: 0; } 16% { opacity: 0.75; } 38% { stroke-dashoffset: 0; opacity: 0.75; } 62% { opacity: 0.55; } 80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes spCorner { 0%, 12% { stroke-dashoffset: 100; opacity: 0; } 22% { opacity: 1; } 44% { stroke-dashoffset: 0; opacity: 1; } 64% { opacity: 0.85; } 80%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes spTicks { 0%, 14% { opacity: 0; transform: scale(0); } 26%, 60% { opacity: 1; transform: scale(1); } 78%, 100% { opacity: 0; transform: scale(0.4); } }
+@keyframes spWireBase { 0%, 18% { stroke-dashoffset: 100; opacity: 0; } 26% { opacity: 1; } 54% { stroke-dashoffset: 0; opacity: 1; } 70% { opacity: 0.9; } 84%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes spWireAcc { 0%, 25% { stroke-dashoffset: 100; opacity: 0; } 32% { opacity: 1; } 62% { stroke-dashoffset: 0; opacity: 1; } 72% { opacity: 1; } 85%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes spFill { 0%, 45% { transform: scale(0.32); opacity: 0; } 64% { transform: scale(1.03); opacity: 1; } 72%, 100% { transform: scale(1); opacity: 1; } }
+@keyframes spSheen { 0%, 58% { opacity: 0; transform: translateX(-95px) rotate(24deg); } 66% { opacity: 1; } 84% { opacity: 0; transform: translateX(125px) rotate(24deg); } 100% { opacity: 0; } }
+@keyframes spChkGuide { 0%, 60% { stroke-dashoffset: 100; opacity: 0; } 66% { opacity: 0.9; } 78% { stroke-dashoffset: 0; opacity: 0.8; } 86%, 100% { opacity: 0; } }
+@keyframes spChk { 0%, 66% { stroke-dashoffset: 100; } 86%, 100% { stroke-dashoffset: 0; } }
+@keyframes spPulse { 0%, 80% { opacity: 0; transform: scale(0.96); } 86% { opacity: 0.55; transform: scale(1.06); } 100% { opacity: 0; transform: scale(1.44); } }
+@keyframes spWord { 0%, 72% { opacity: 0; transform: translateY(8px); letter-spacing: 0.06em; } 90%, 100% { opacity: 1; transform: none; letter-spacing: -0.05em; } }
