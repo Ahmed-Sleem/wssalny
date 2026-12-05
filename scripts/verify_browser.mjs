@@ -61,6 +61,10 @@ async function checkViewportLayout(pageUrl, pageLabel, longestFaqIndex) {
       if (s.ox > 0) failures.push(`${pageLabel} ${vp.name} #${s.id}: horizontal overflow ${s.ox}px`);
     }
 
+    if (await page.locator("#splash").count()) {
+      await page.waitForFunction(() => document.body.classList.contains("ready"), { timeout: 6000 });
+    }
+
     // Open longest FAQ item and ensure #faq still fits viewport
     await page.locator(".fb").nth(longestFaqIndex).click();
     await page.waitForTimeout(650);
@@ -88,6 +92,26 @@ try {
   for (const vp of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport: vp });
     await page.goto(indexUrl, { waitUntil: "domcontentloaded" });
+
+    // 0. Splash screen must NOT open mid-cycle even after images load, and must open after >= 1 complete cycle
+    await page.waitForTimeout(700);
+    const midCycle = await page.evaluate(() => ({
+      splashing: document.body.classList.contains("splashing"),
+      done: document.querySelector("#splash").classList.contains("done"),
+      allImgsLoaded: [...document.querySelectorAll("img")].every(i => i.complete && i.naturalWidth > 0),
+    }));
+    if (!midCycle.splashing || midCycle.done) {
+      failures.push(`${vp.width}x${vp.height}: splash opened mid-cycle at 700ms (splashing=${midCycle.splashing}, done=${midCycle.done})`);
+    }
+    await page.waitForFunction(() => document.body.classList.contains("ready"), { timeout: 5000 });
+    const afterCycle = await page.evaluate(() => ({
+      cycles: Number(document.querySelector("#splash").dataset.cycles || 0),
+      done: document.querySelector("#splash").classList.contains("done"),
+      allImgsLoaded: [...document.querySelectorAll("img")].every(i => i.complete && i.naturalWidth > 0),
+    }));
+    if (afterCycle.cycles < 1 || !afterCycle.done || !afterCycle.allImgsLoaded) {
+      failures.push(`${vp.width}x${vp.height}: splash completion invalid (${JSON.stringify(afterCycle)})`);
+    }
     await page.waitForTimeout(300);
 
     // 1. Hero characters, pre-scroll menu, removed #schools, QR
@@ -95,6 +119,8 @@ try {
       chars: [...document.querySelectorAll(".stg .ch")].map(e => e.dataset.i),
       qrRects: document.querySelectorAll("#qr svg rect").length,
       hasSchoolsSection: !!document.querySelector("#schools"),
+      hasHowCap: !!document.querySelector("#how .cap"),
+      hasHeroKk: !!document.querySelector(".hero .kk"),
       htNavHrefs: [...document.querySelectorAll(".ht nav a")].map(a => a.getAttribute("href")),
       seePriceHref: document.querySelector(".ht .pl")?.getAttribute("href"),
     }));
@@ -103,6 +129,8 @@ try {
     }
     if (heroCheck.qrRects < 20) failures.push(`${vp.width}x${vp.height}: QR SVG failed to render`);
     if (heroCheck.hasSchoolsSection) failures.push(`${vp.width}x${vp.height}: #schools section still present in index.html`);
+    if (heroCheck.hasHowCap) failures.push(`${vp.width}x${vp.height}: #how .cap disclaimer still present`);
+    if (heroCheck.hasHeroKk) failures.push(`${vp.width}x${vp.height}: hero .kk badge still present`);
     if (heroCheck.htNavHrefs.includes("#price")) failures.push(`${vp.width}x${vp.height}: pre-scroll .ht nav still has #price`);
     if (heroCheck.seePriceHref !== "#price") failures.push(`${vp.width}x${vp.height}: header See price link missing`);
 

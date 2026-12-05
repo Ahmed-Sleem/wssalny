@@ -64,8 +64,20 @@ if (/\.og \.vis img\{[^}]*animation:\s*fl/.test(html)) {
   throw new Error("Opened detail card image must not have floating animation");
 }
 
+// No concept/demo/static disclaimer strings & clean footer
+for (const doc of [{ name: "site/index.html", text: html }, { name: "site/become-a-partner-school.html", text: partnerHtml }]) {
+  if (/\b(concept|demo|static|planned|unavailable)\b/i.test(doc.text)) {
+    throw new Error(doc.name + " must not contain concept/demo/static/planned/unavailable wording");
+  }
+  if (!doc.text.includes("<div>© Wssalny</div>")) {
+    throw new Error(doc.name + " footer must be © Wssalny");
+  }
+}
+if (html.includes("Concept illustrations only")) throw new Error("#how caption must be removed");
+if (html.includes("Egyptian families · 30-day")) throw new Error("Removed hero .kk badge still present");
+
 for (const doc of [
-  { name: "site/index.html", text: html, ids: ["top", "how", "details", "price", "faq", "nav", "ov"] },
+  { name: "site/index.html", text: html, ids: ["splash", "top", "how", "details", "price", "faq", "nav", "ov"] },
   { name: "site/become-a-partner-school.html", text: partnerHtml, ids: ["top", "overview", "flow", "scope", "faq", "nav", "callModal", "callForm"] }
 ]) {
   if (!doc.text.includes("href=\"favicon.svg\"")) throw new Error(doc.name + " missing favicon.svg link");

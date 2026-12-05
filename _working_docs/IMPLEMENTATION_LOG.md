@@ -48,3 +48,16 @@
 - **Tests:** `./scripts/verify.sh` across all 12 viewports on both `site/index.html` and `site/become-a-partner-school.html` + interactive flow tests + visual screenshot inspection + break-test.
 - **Verification output:** `Browser verification passed across all 12 viewports on both pages and interactive flows.` and `ALL VERIFICATION CHECKS PASSED.`
 - **Self-check:** All 4 user requests implemented, visually verified on desktop & mobile, and enforced by automated checks.
+
+## GAP-008 — Step-by-step favicon splash screen & production-ready copy cleanup
+- **Files touched:** `site/index.html`, `site/become-a-partner-school.html`, `scripts/verify.sh`, `scripts/verify_browser.mjs`.
+- **Details:**
+  - Removed `#how` caption (`Concept illustrations only. They do not show identity verification or confirm a handover.`).
+  - Removed hero `.kk` badge (`Concept for Egyptian families · 30-day trial`).
+  - Replaced footer disclaimers on both `site/index.html` and `site/become-a-partner-school.html` with `© Wssalny`.
+  - Removed all remaining concept/demo/static/planned/unavailable wording across both pages (meta description, QR pass label, `.dm` label, Family plan `Start 30-day free trial` button with toast feedback, `#price` caption, FAQ answers, and partner-school page notes).
+  - Built `#splash` preloader constructing the exact `site/favicon.svg` mark (`64x64 rx="20"` `#00D678` badge + `#0b0f0d` checkmark) step by step (compass rings, drafting axes, corner-radius tangents, dual wireframe trace, clipped fill + diagonal sheen sweep, guided checkmark stroke, pulse halo, and `Wssalny` lockup) in a `1850ms` cycle.
+  - Deferred `assets/wssalny-images.js` so `#splash` starts animating at first paint, waits for all `<img>` assets to load/decode, and opens strictly at a completed cycle boundary (`>= 1` full cycle; never mid-cycle).
+- **Tests:** `./scripts/verify.sh` (12 viewports + cycle-boundary & image-load assertions), HTTP delayed-asset Playwright test (`2100ms` delay -> verified `cycles === 2`, `splashing: true` at `2350ms`), visual splash frame inspection, and break-test.
+- **Verification output:** `Delayed image test passed` and `ALL VERIFICATION CHECKS PASSED.`
+- **Self-check:** Splash screen opens cleanly after full cycle(s) once images load, and zero demo/concept wording remains.

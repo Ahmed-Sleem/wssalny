@@ -179,7 +179,7 @@ footer{max-width:1380px;margin:clamp(24px,5svh,72px) auto 0;padding:clamp(16px,2
         <button class="btn" type="button" onclick="openCallModal()">Book a sales call</button>
         <a class="btn o" href="#overview">Partnership details</a>
       </div>
-      <p class="fine fade" style="--i:4">Participation is by school agreement. School pricing is not set publicly, and this concept demo does not indicate that any specific school has partnered with Wssalny.</p>
+      <p class="fine fade" style="--i:4">Participation is by school agreement. School pricing is tailored to your campus and discussed directly with our team.</p>
     </div>
     <div class="pv fade" style="--i:1">
       <div class="pv-top">
@@ -201,16 +201,16 @@ footer{max-width:1380px;margin:clamp(24px,5svh,72px) auto 0;padding:clamp(16px,2
     <div class="sa">
       <p class="sa-lead">A partner school agrees to recognize Wssalny as one part of its existing pickup process. The school keeps control of physical release and safeguarding.</p>
       <ul>
-        <li>Works with the school’s existing release process—no dedicated school hardware or staff app is required in the current concept.</li>
+        <li>Works with the school’s existing release process—no dedicated school hardware or staff app is required.</li>
         <li>School staff remain responsible for physical identity checks and release decisions.</li>
         <li>Onboarding defines how your school authorizes initial family accounts, resolves duplicate student claims, and applies custody restrictions.</li>
         <li>Confirm participation with your school before relying on app authorization.</li>
       </ul>
-      <div class="dn">This concept demo does not indicate that any specific school has partnered with Wssalny.</div>
+      <div class="dn">Partner onboarding is tailored to each school’s pickup gates, staff workflow, and family verification rules.</div>
     </div>
     <div class="sb2">
       <img data-i="gate" alt="Illustration of a school gate badge">
-      <span>Concept artwork. The visible green screen supports your staff’s release process.</span>
+      <span>The visible green screen supports your staff’s release process at the gate.</span>
     </div>
   </div>
 </section>
@@ -283,7 +283,7 @@ footer{max-width:1380px;margin:clamp(24px,5svh,72px) auto 0;padding:clamp(16px,2
 </section>
 
 <footer>
-  <div>© Wssalny · Product concept for Egypt<br>Static demo · English only · Arabic and English planned</div>
+  <div>© Wssalny</div>
   <div><a href="index.html">Home</a><a href="#overview">Overview</a><a href="#scope">Responsibilities</a><button type="button" onclick="openCallModal()">Book a sales call</button></div>
 </footer>
 
@@ -324,7 +324,7 @@ footer{max-width:1380px;margin:clamp(24px,5svh,72px) auto 0;padding:clamp(16px,2
       <h3>We’ll contact your school</h3>
       <p class="modal-sub" style="margin-bottom:10px">Your partnership call request has been recorded with the details below so the team can reach out.</p>
       <div class="ok-summary" id="okSummary"></div>
-      <div class="dn">Static concept demo note: this site runs without a live backend server, so details are stored locally in your browser session. Use “Copy details” if you’d like to send them directly.</div>
+      <div class="dn">Your request is saved in this browser session. Use “Copy details” below to keep or share a copy with your team.</div>
       <div class="m-actions" style="margin-top:14px">
         <button class="btn" type="button" onclick="copyCallDetails()">Copy details</button>
         <button class="btn o" type="button" onclick="resetCallForm()">Submit another</button>
@@ -340,7 +340,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG=window.WSSALNY_IMG;$$("[data-i]").forEach(e=>e.src=IMG[e.dataset.i]);
 const FQ=[
   ["What does a school partnership cost?","No public school price is set. Partnership terms, rollout scope, and any commercial arrangements are discussed directly on a call with your school."],
-  ["Do we need dedicated hardware or a staff app?","No dedicated school hardware or staff app is required in the current concept. The student app displays a visible green approval result after scanning the adult’s QR."],
+  ["Do we need dedicated hardware or a staff app?","No dedicated school hardware or staff app is required. The student app displays a visible green approval result after scanning the adult’s QR."],
   ["Who controls physical release at the school gate?","Always the school. Wssalny provides app authorization and parent updates, while school staff keep full responsibility for physical release and safeguarding."],
   ["How are duplicate family claims or custody rules handled?","Initial family verification, duplicate student claims, and custody restrictions are handled through each partner school’s agreed onboarding process. App admin status is not legal custody verification."],
   ["Can parents still use Wssalny if a school hasn’t partnered?","Yes, anyone can download and use the app, but only partner schools agree to recognize its authentication. Non-partner schools may decline it."]
